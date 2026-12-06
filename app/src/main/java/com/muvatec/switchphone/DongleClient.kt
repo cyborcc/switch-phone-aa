@@ -245,6 +245,8 @@ object Prefs {
     fun knownNames(c: Context): Set<String> = sp(c).getStringSet("known_names", emptySet()) ?: emptySet()
     fun nameForHash(c: Context, h: String): String? =
         sp(c).getStringSet("known_names", emptySet())?.firstOrNull { Presence.hash(it) == h }
+    fun language(c: Context): String = sp(c).getString("language", "") ?: ""
+    fun setLanguage(c: Context, v: String) = sp(c).edit().putString("language", v).apply()
     fun autostart(c: Context) = sp(c).getBoolean("autostart", true)
     fun setAutostart(c: Context, v: Boolean) = sp(c).edit().putBoolean("autostart", v).apply()
     fun autoAccept(c: Context) = sp(c).getBoolean("auto_accept", false)

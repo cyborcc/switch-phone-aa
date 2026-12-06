@@ -221,6 +221,19 @@ fun SettingsTab(c: Ctl, aggressive: Boolean, onAggressive: (Boolean) -> Unit) {
         item { SectionTitle(tr("Esta app", "This app", "Diese App")) }
         item {
             SoftCard {
+                var lang by remember { mutableStateOf(Prefs.language(c.ctx)) }
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(tr("Idioma", "Language", "Sprache"), fontWeight = FontWeight.SemiBold)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf("" to tr("Sistema", "System", "System"), "de" to "Deutsch", "en" to "English", "es" to "Español").forEach { (code, label) ->
+                            FilterChip(selected = lang == code, onClick = {
+                                lang = code; Prefs.setLanguage(c.ctx, code); langOverride = code
+                                (c.ctx as? android.app.Activity)?.recreate()
+                            }, label = { Text(label) })
+                        }
+                    }
+                }
+                HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = .4f))
                 var autostart by remember { mutableStateOf(Prefs.autostart(c.ctx)) }
                 SettingRow(tr("Iniciar en segundo plano", "Start in background", "Im Hintergrund starten"), tr("Inicia el servicio al encender el celular y al conectarse al dongle por Bluetooth, sin abrir la app", "Starts the service when the phone boots and when it connects to the dongle over Bluetooth, without opening the app", "Startet den Dienst beim Einschalten des Handys und beim Bluetooth-Kontakt zum Dongle, ohne die App zu öffnen"), autostart) { autostart = it; Prefs.setAutostart(c.ctx, it) }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = .4f))
@@ -237,10 +250,20 @@ fun SettingsTab(c: Ctl, aggressive: Boolean, onAggressive: (Boolean) -> Unit) {
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         FilterChip(selected = preferred.isBlank(), onClick = { preferred = ""; Prefs.setPreferredName(c.ctx, "") }, label = { Text(tr("Ninguno", "None", "Keines")) })
-                        (Prefs.knownNames(c.ctx) + preferred).filter { it.isNotBlank() }.toSortedSet().forEach { n ->
+                        (Prefs.knownNames(c.ctx) + preferred + Presence.myName).filter { it.isNotBlank() }.toSortedSet().forEach { n ->
                             FilterChip(selected = preferred == n, onClick = { preferred = n; Prefs.setPreferredName(c.ctx, n) }, label = { Text(n) })
                         }
                     }
+                    var typed by remember { mutableStateOf("") }
+                    Text(tr("Sin dongle: escribe el nombre Bluetooth del otro celular (tal como aparece en sus ajustes de Bluetooth).",
+                        "Without the dongle: type the Bluetooth name of the other phone (exactly as shown in its Bluetooth settings).",
+                        "Ohne Dongle: Trage den Bluetooth-Namen des anderen Handys ein (genau wie in dessen Bluetooth-Einstellungen)."),
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    androidx.compose.material3.OutlinedTextField(value = typed, onValueChange = { typed = it }, singleLine = true,
+                        label = { Text(tr("Nombre Bluetooth", "Bluetooth name", "Bluetooth-Name")) }, modifier = Modifier.fillMaxWidth())
+                    androidx.compose.material3.Button(enabled = typed.isNotBlank(), onClick = {
+                        preferred = typed.trim(); Prefs.setPreferredName(c.ctx, preferred); typed = ""
+                    }) { Text(tr("Usar como prioridad", "Use as priority", "Als Vorrang setzen")) }
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = .4f))
                 SettingRow(tr("Cambio agresivo", "Aggressive switch", "Aggressiver Wechsel"), tr("Al cambiar, olvida el celular actual (hay que re-emparejarlo)", "When switching, forgets the current phone (it has to be paired again)", "Beim Wechsel wird das aktuelle Handy vergessen (muss neu gekoppelt werden)"), aggressive) { onAggressive(it) }
