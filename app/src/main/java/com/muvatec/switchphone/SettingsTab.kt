@@ -235,7 +235,18 @@ fun SettingsTab(c: Ctl, aggressive: Boolean, onAggressive: (Boolean) -> Unit) {
                 }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = .4f))
                 var autostart by remember { mutableStateOf(Prefs.autostart(c.ctx)) }
-                SettingRow(tr("Iniciar en segundo plano", "Start in background", "Im Hintergrund starten"), tr("Inicia el servicio al encender el celular y al conectarse al dongle por Bluetooth, sin abrir la app", "Starts the service when the phone boots and when it connects to the dongle over Bluetooth, without opening the app", "Startet den Dienst beim Einschalten des Handys und beim Bluetooth-Kontakt zum Dongle, ohne die App zu öffnen"), autostart) { autostart = it; Prefs.setAutostart(c.ctx, it) }
+                SettingRow(tr("Iniciar en segundo plano", "Start in background", "Im Hintergrund starten"), tr("Inicia el servicio solo, sin abrir la app: al conectar con un dispositivo Bluetooth de la lista y, si quieres, al encender el celular", "Starts the service by itself without opening the app: when a Bluetooth device from the list connects and, if you like, when the phone boots", "Startet den Dienst von selbst, ohne die App zu öffnen: bei Verbindung mit einem Bluetooth-Gerät aus der Liste und, wenn gewünscht, beim Einschalten des Handys"), autostart) { autostart = it; Prefs.setAutostart(c.ctx, it) }
+                var bootStart by remember { mutableStateOf(Prefs.bootStart(c.ctx)) }
+                SettingRow(tr("También al encender el celular", "Also when the phone boots", "Auch beim Einschalten des Handys"), tr("Más fiable que solo Bluetooth, pero el servicio queda activo siempre", "More reliable than Bluetooth alone, but the service then stays active all the time", "Zuverlässiger als nur Bluetooth, der Dienst läuft dann aber dauerhaft"), bootStart) { bootStart = it; Prefs.setBootStart(c.ctx, it) }
+                var trig by remember { mutableStateOf(Prefs.triggers(c.ctx)) }
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    androidx.compose.material3.OutlinedTextField(value = trig, onValueChange = { trig = it; Prefs.setTriggers(c.ctx, it) }, singleLine = true,
+                        label = { Text(tr("Nombres Bluetooth que inician la app", "Bluetooth names that start the app", "Bluetooth-Namen, die die App starten")) }, modifier = Modifier.fillMaxWidth())
+                    Text(tr("Separados por coma, sin distinguir mayúsculas; basta una parte del nombre. Ejemplo: AutoKit_, Skoda BT",
+                        "Comma separated, case-insensitive, part of the name is enough. Example: AutoKit_, Skoda BT",
+                        "Mit Komma getrennt, Groß-/Kleinschreibung egal, ein Teil des Namens genügt. Beispiel: AutoKit_, Skoda BT"),
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = .4f))
                 var auto by remember { mutableStateOf(Prefs.autoAccept(c.ctx)) }
                 SettingRow(tr("Aceptar solicitudes automáticamente", "Accept requests automatically", "Anfragen automatisch annehmen"), tr("Cede el carro sin preguntar cuando otro celular lo pide", "Hands over the car without asking when another phone requests it", "Gibt das Auto ohne Rückfrage ab, wenn ein anderes Handy es anfordert"), auto) { auto = it; Prefs.setAutoAccept(c.ctx, it) }

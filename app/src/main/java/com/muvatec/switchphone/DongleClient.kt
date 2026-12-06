@@ -247,6 +247,13 @@ object Prefs {
         sp(c).getStringSet("known_names", emptySet())?.firstOrNull { Presence.hash(it) == h }
     fun language(c: Context): String = sp(c).getString("language", "") ?: ""
     fun setLanguage(c: Context, v: String) = sp(c).edit().putString("language", v).apply()
+    /** Bluetooth names (comma separated, case-insensitive, "contains") that start the service when connected. */
+    fun triggers(c: Context): String = sp(c).getString("triggers", "AutoKit_") ?: "AutoKit_"
+    fun setTriggers(c: Context, v: String) = sp(c).edit().putString("triggers", v).apply()
+    fun matchesTrigger(c: Context, name: String?): Boolean =
+        !name.isNullOrBlank() && triggers(c).split(',', ';', '\n').map { it.trim() }.filter { it.isNotEmpty() }.any { name.contains(it, ignoreCase = true) }
+    fun bootStart(c: Context) = sp(c).getBoolean("boot_start", true)
+    fun setBootStart(c: Context, v: Boolean) = sp(c).edit().putBoolean("boot_start", v).apply()
     fun autostart(c: Context) = sp(c).getBoolean("autostart", true)
     fun setAutostart(c: Context, v: Boolean) = sp(c).edit().putBoolean("autostart", v).apply()
     fun autoAccept(c: Context) = sp(c).getBoolean("auto_accept", false)
