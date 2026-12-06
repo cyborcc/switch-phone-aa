@@ -249,10 +249,30 @@ class PresenceService : Service() {
             .setPriority(NotificationCompat.PRIORITY_HIGH).setCategory(NotificationCompat.CATEGORY_RECOMMENDATION)
             .setAutoCancel(!withActions).setTimeoutAfter(if (withActions) 0 else 45_000)
         if (withActions) {
-            b.addAction(0, tr("Cambiar a este celular", "Switch to this phone", "Zu diesem Handy wechseln"), servicePending(ACTION_REQUEST, 12))
-            b.addAction(0, tr("Ahora no", "Not now", "Jetzt nicht"), servicePending(ACTION_DISMISS, 13))
+            carStyle(b, title, text,
+                tr("Cambiar a este celular", "Switch to this phone", "Zu diesem Handy wechseln"), servicePending(ACTION_REQUEST, 12),
+                tr("Ahora no", "Not now", "Jetzt nicht"), servicePendingMutable(ACTION_DISMISS, 13))
         }
         getSystemService(NotificationManager::class.java).notify(ID_OFFER, b.build())
+    }
+
+    private fun servicePendingMutable(action: String, code: Int): PendingIntent =
+        PendingIntent.getService(this, code, Intent(this, PresenceService::class.java).setAction(action),
+            PendingIntent.FLAG_MUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+
+    /**
+     * Android Auto only shows messaging-style notifications (with a "mark as read" and a "reply" action) on the car screen.
+     * "Mark as read" is the positive answer; the voice/typed reply counts as the negative one. Both run in the background.
+     */
+    private fun carStyle(b: NotificationCompat.Builder, title: String, text: String, yesLabel: String, yes: PendingIntent, noLabel: String, no: PendingIntent) {
+        val me = androidx.core.app.Person.Builder().setName("AA Switcher").build()
+        b.setStyle(NotificationCompat.MessagingStyle(me).setConversationTitle(title).addMessage(text, System.currentTimeMillis(), me))
+        b.setCategory(NotificationCompat.CATEGORY_MESSAGE)
+        b.addAction(NotificationCompat.Action.Builder(R.drawable.ic_swap, yesLabel, yes)
+            .setSemanticAction(NotificationCompat.Action.SEMANTIC_ACTION_MARK_AS_READ).setShowsUserInterface(false).build())
+        val ri = androidx.core.app.RemoteInput.Builder("answer").setLabel(noLabel).build()
+        b.addAction(NotificationCompat.Action.Builder(R.drawable.ic_phone, noLabel, no)
+            .setSemanticAction(NotificationCompat.Action.SEMANTIC_ACTION_REPLY).setShowsUserInterface(false).addRemoteInput(ri).build())
     }
 
     private fun servicePending(action: String, code: Int): PendingIntent =
@@ -289,8 +309,6 @@ class PresenceService : Service() {
                 .setContentTitle(title).setContentText(text)
                 .setPriority(NotificationCompat.PRIORITY_HIGH).setCategory(NotificationCompat.CATEGORY_CALL)
                 .setTimeoutAfter(60_000)
-                .addAction(0, tr("Aceptar", "Accept", "Annehmen"), accept)
-                .addAction(0, tr("Rechazar", "Decline", "Ablehnen"), reject)
                 // Shown by Android Auto as a heads-up on the car screen, whatever app is in front.
                 .extend(
                     CarAppExtender.Builder()
@@ -302,6 +320,7 @@ class PresenceService : Service() {
                         .addAction(R.drawable.ic_phone, tr("Rechazar", "Decline", "Ablehnen"), reject)
                         .build()
                 )
+            carStyle(b, title, text, tr("Aceptar", "Accept", "Annehmen"), accept, tr("Rechazar", "Decline", "Ablehnen"), servicePendingMutable(ACTION_REJECT, 18))
             getSystemService(NotificationManager::class.java).notify(ID_REQUEST, b.build())
         }
     }
