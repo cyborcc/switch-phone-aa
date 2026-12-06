@@ -16,6 +16,7 @@ import android.os.Build
  */
 class StartReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
+        android.util.Log.d("SwitchPhone", "StartReceiver ${intent.action} autostart=${Prefs.autostart(context)}")
         if (!Prefs.autostart(context) && !Prefs.stopOnDisconnect(context)) return
         when (intent.action) {
             BluetoothDevice.ACTION_ACL_CONNECTED -> {
@@ -39,7 +40,7 @@ class StartReceiver : BroadcastReceiver() {
             else -> { if (!Prefs.autostart(context) || !Prefs.bootStart(context)) return }
         }
         // Starting a foreground service from the background can be refused by the system; never crash because of that.
-        runCatching { PresenceService.start(context) }
+        runCatching { PresenceService.start(context) }.onFailure { android.util.Log.d("SwitchPhone", "service start refused: $it") }
     }
 
     private fun isTrigger(context: Context, intent: Intent): Boolean {

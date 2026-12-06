@@ -70,6 +70,18 @@ fun ToolsTab(c: Ctl) {
         item { SectionTitle(tr("Datos del carro", "Car data", "Fahrzeugdaten")) }
         item { CarInfoCard(c, s.carInfo) }
 
+        item { SectionTitle(tr("Registro de depuración", "Debug log", "Debug-Log")) }
+        item {
+            SoftCard {
+                var dbg by remember { mutableStateOf(DebugLog.enabled(c.ctx)) }
+                SettingRow(tr("Registrar eventos de esta app", "Record events of this app", "Ereignisse dieser App aufzeichnen"), tr("Guarda lo que hace la app (BLE, solicitudes de cambio, arranque). Actívalo antes de probar y compártelo después.", "Records what the app does (BLE, switch requests, autostart). Switch it on before testing and share it afterwards.", "Zeichnet auf, was die App tut (BLE, Wechselanfragen, Autostart). Vor dem Test einschalten und danach teilen."), dbg) { dbg = it; DebugLog.setEnabled(c.ctx, it) }
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    androidx.compose.material3.Button(onClick = { DebugLog.share(c.ctx) }) { Text(tr("Compartir registro", "Share log", "Log teilen")) }
+                    androidx.compose.material3.OutlinedButton(onClick = { DebugLog.clear(c.ctx) }) { Text(tr("Borrar registro", "Clear log", "Log löschen")) }
+                }
+            }
+        }
+
         item { SectionTitle(tr("Logs para soporte", "Logs for support", "Logs für den Support")) }
         item {
             SoftCard {

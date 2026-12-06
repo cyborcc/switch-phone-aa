@@ -112,6 +112,7 @@ class PresenceService : Service() {
         val active = Presence.selfProjecting
         if (active != lastActive) {
             if (!active && lastActive == true) yielded = true
+            Log.d("SwitchPhone", "projecting changed: active=$active yielded=$yielded")
             lastActive = active
             nm.notify(ID_FG, foregroundNotification(active))
             if (active) { nm.cancel(ID_OFFER); offeredFor = null; if (Presence.reqState.phase != Presence.ReqPhase.IDLE) Presence.clearRequest(this) }
@@ -129,6 +130,7 @@ class PresenceService : Service() {
                 offeredFor = null; dismissedFor = null
             } else if (offeredFor != other && dismissedFor != other) {
                 offeredFor = other
+                Log.d("SwitchPhone", "other phone holds the car: $other preferredSelf=${Prefs.isPreferredHash(this, Presence.selfHash)} yielded=$yielded")
                 if (!yielded && Prefs.isPreferredHash(this, Presence.selfHash) && Presence.reqState.phase == Presence.ReqPhase.IDLE) {
                     // This phone is the preferred one and another phone holds the car: ask for it without waiting for a tap.
                     Presence.requestSwitch(this)
@@ -305,6 +307,7 @@ class PresenceService : Service() {
     }
 
     private fun acceptRequest() {
+        Log.d("SwitchPhone", "acceptRequest")
         val req = RequestInbox.pending ?: return
         yielded = true
         RequestInbox.clear()

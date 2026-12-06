@@ -82,6 +82,7 @@ object Presence {
     @Synchronized
     fun requestSwitch(ctx: Context) {
         val now = System.currentTimeMillis()
+        Log.d("SwitchPhone", "requestSwitch: target=${activeOthers().firstOrNull() ?: lastActiveHash} others=${activeOthers()}")
         requestTarget = activeOthers().firstOrNull() ?: lastActiveHash
         requestingUntil = now + 45_000
         setReq(ReqState(ReqPhase.WAITING, requestTarget, now))
@@ -106,6 +107,7 @@ object Presence {
     @SuppressLint("MissingPermission")
     @Synchronized
     fun reply(ctx: Context, requesterHash: String, accepted: Boolean) {
+        Log.d("SwitchPhone", "reply to $requesterHash accepted=$accepted")
         if (!accepted) handledAt.remove(requesterHash)       // allow the requester to try again right away
         replyTarget = requesterHash
         replyFlag = if (accepted) 8 else 4
