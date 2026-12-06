@@ -4,6 +4,8 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Latest release](https://img.shields.io/github/v/release/muvatec/switch-phone-aa)](../../releases)
 
+**[English](README.en.md) · [Deutsch](README.de.md) · Español**
+
 Cambia entre varios celulares Android en un dongle inalámbrico de Android Auto **Carlinkit CPC200-2Air (5.0 / U2AC, firmware AutoKit)**, desde el propio celular y desde la pantalla del carro.
 
 - Ve **qué celular está en uso** (ACTIVO), **cuáles están a la vista** (DISPONIBLE) y **cuáles solo están guardados** en el dongle (GUARDADO).
@@ -15,6 +17,8 @@ Cambia entre varios celulares Android en un dongle inalámbrico de Android Auto 
 - **Ajustes del dongle** desde el celular según lo que reporte tu firmware: nombres (dispositivo, Bluetooth, WiFi), conexión, audio y llamadas, video, canal WiFi, idioma.
 - **Monitor** en vivo (temperatura, CPU, memoria, WiFi) con aviso si el dongle se calienta.
 - **Herramientas:** logo propio, datos del carro, descarga de logs y restauración.
+- **Celular con prioridad** (Ajustes → Esta app): si dos celulares están en el carro, el elegido pide el carro solo y los demás lo ceden sin preguntar. Elige el mismo celular en todos.
+- Interfaz en **español, inglés y alemán** (según el idioma del celular).
 
 > Proyecto independiente. No está afiliado a Carlinkit, Google ni Android Auto. Usa la API web que el propio dongle expone para su interfaz de configuración. Úsalo bajo tu responsabilidad: cambiar nombres o resolución reinicia el dongle y puede pedir volver a emparejar.
 
