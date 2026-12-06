@@ -59,17 +59,6 @@ fun ToolsTab(c: Ctl) {
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item { ScreenTitle(tr("Herramientas", "Tools", "Werkzeuge"), tr("Logo, datos del carro, logs y mantenimiento", "Logo, car data, logs and maintenance", "Logo, Fahrzeugdaten, Logs und Wartung"), c.refresh) }
-        if (s == null) {
-            item { OfflineCard(loading = false, error = tr("Conecta el celular al WiFi del dongle (AutoKit_xx).", "Connect the phone to the dongle's WiFi (AutoKit_xx).", "Verbinde das Handy mit dem WLAN des Dongles (AutoKit_xx).")) }
-            return@LazyColumn
-        }
-
-        item { SectionTitle(tr("Logo del carro", "Car logo", "Auto-Logo")) }
-        item { LogoCard(c) }
-
-        item { SectionTitle(tr("Datos del carro", "Car data", "Fahrzeugdaten")) }
-        item { CarInfoCard(c, s.carInfo) }
-
         item { SectionTitle(tr("Registro de depuración", "Debug log", "Debug-Log")) }
         item {
             SoftCard {
@@ -81,6 +70,17 @@ fun ToolsTab(c: Ctl) {
                 }
             }
         }
+
+        if (s == null) {
+            item { OfflineCard(loading = false, error = tr("Conecta el celular al WiFi del dongle (AutoKit_xx).", "Connect the phone to the dongle's WiFi (AutoKit_xx).", "Verbinde das Handy mit dem WLAN des Dongles (AutoKit_xx).")) }
+            return@LazyColumn
+        }
+
+        item { SectionTitle(tr("Logo del carro", "Car logo", "Auto-Logo")) }
+        item { LogoCard(c) }
+
+        item { SectionTitle(tr("Datos del carro", "Car data", "Fahrzeugdaten")) }
+        item { CarInfoCard(c, s.carInfo) }
 
         item { SectionTitle(tr("Logs para soporte", "Logs for support", "Logs für den Support")) }
         item {
