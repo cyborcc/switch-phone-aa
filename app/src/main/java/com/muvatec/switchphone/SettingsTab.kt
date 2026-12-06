@@ -59,6 +59,72 @@ fun SettingsTab(c: Ctl, aggressive: Boolean, onAggressive: (Boolean) -> Unit) {
         item { ScreenTitle(tr("Ajustes", "Settings", "Einstellungen"), tr("Solo aparece lo que tu firmware permite cambiar", "Only what your firmware allows changing is shown", "Es wird nur angezeigt, was deine Firmware ändern lässt"), c.refresh) }
         item { SectionTitle(tr("Este celular", "This phone", "Dieses Handy")) }
         item { ThisPhoneCard(c) }
+        // ---- This app ----------------------------------------------------------------------------
+        item { SectionTitle(tr("Esta app", "This app", "Diese App")) }
+        item {
+            SoftCard {
+                var lang by remember { mutableStateOf(Prefs.language(c.ctx)) }
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(tr("Idioma", "Language", "Sprache"), fontWeight = FontWeight.SemiBold)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        listOf("" to tr("Sistema", "System", "System"), "de" to "Deutsch", "en" to "English", "es" to "Español").forEach { (code, label) ->
+                            FilterChip(selected = lang == code, onClick = {
+                                lang = code; Prefs.setLanguage(c.ctx, code); langOverride = code
+                                (c.ctx as? android.app.Activity)?.recreate()
+                            }, label = { Text(label) })
+                        }
+                    }
+                }
+                HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = .4f))
+                var autostart by remember { mutableStateOf(Prefs.autostart(c.ctx)) }
+                SettingRow(tr("Iniciar en segundo plano", "Start in background", "Im Hintergrund starten"), tr("Inicia el servicio solo, sin abrir la app: al conectar con un dispositivo Bluetooth de la lista y, si quieres, al encender el celular", "Starts the service by itself without opening the app: when a Bluetooth device from the list connects and, if you like, when the phone boots", "Startet den Dienst von selbst, ohne die App zu öffnen: bei Verbindung mit einem Bluetooth-Gerät aus der Liste und, wenn gewünscht, beim Einschalten des Handys"), autostart) { autostart = it; Prefs.setAutostart(c.ctx, it) }
+                var bootStart by remember { mutableStateOf(Prefs.bootStart(c.ctx)) }
+                SettingRow(tr("También al encender el celular", "Also when the phone boots", "Auch beim Einschalten des Handys"), tr("Más fiable que solo Bluetooth, pero el servicio queda activo siempre", "More reliable than Bluetooth alone, but the service then stays active all the time", "Zuverlässiger als nur Bluetooth, der Dienst läuft dann aber dauerhaft"), bootStart) { bootStart = it; Prefs.setBootStart(c.ctx, it) }
+                var stopDisc by remember { mutableStateOf(Prefs.stopOnDisconnect(c.ctx)) }
+                SettingRow(tr("Detener al desconectar", "Stop when disconnected", "Beim Trennen beenden"), tr("Detiene el servicio 3 minutos después de perder el Bluetooth del dongle. Ahorra batería; desactivado por defecto", "Stops the service 3 minutes after the dongle's Bluetooth is lost. Saves battery; off by default", "Beendet den Dienst 3 Minuten nach Verlust der Bluetooth-Verbindung zum Dongle. Spart Akku; standardmäßig aus"), stopDisc) { stopDisc = it; Prefs.setStopOnDisconnect(c.ctx, it) }
+                var trig by remember { mutableStateOf(Prefs.triggers(c.ctx)) }
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    androidx.compose.material3.OutlinedTextField(value = trig, onValueChange = { trig = it; Prefs.setTriggers(c.ctx, it) }, singleLine = true,
+                        label = { Text(tr("Nombres Bluetooth que inician la app", "Bluetooth names that start the app", "Bluetooth-Namen, die die App starten")) }, modifier = Modifier.fillMaxWidth())
+                    Text(tr("Separados por coma, sin distinguir mayúsculas; basta una parte del nombre. Ejemplo: AutoKit_, Skoda BT",
+                        "Comma separated, case-insensitive, part of the name is enough. Example: AutoKit_, Skoda BT",
+                        "Mit Komma getrennt, Groß-/Kleinschreibung egal, ein Teil des Namens genügt. Beispiel: AutoKit_, Skoda BT"),
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = .4f))
+                var auto by remember { mutableStateOf(Prefs.autoAccept(c.ctx)) }
+                SettingRow(tr("Aceptar solicitudes automáticamente", "Accept requests automatically", "Anfragen automatisch annehmen"), tr("Cede el carro sin preguntar cuando otro celular lo pide", "Hands over the car without asking when another phone requests it", "Gibt das Auto ohne Rückfrage ab, wenn ein anderes Handy es anfordert"), auto) { auto = it; Prefs.setAutoAccept(c.ctx, it) }
+                HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = .4f))
+                var preferred by remember { mutableStateOf(Prefs.preferredName(c.ctx)) }
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(tr("Celular con prioridad", "Priority phone", "Vorrang-Handy"), fontWeight = FontWeight.SemiBold)
+                    Text(
+                        tr("Si dos celulares están en el carro, este se queda con Android Auto: pide el carro solo y acepta a los demás sin preguntar. Elige el mismo celular en todos los teléfonos.",
+                            "If two phones are in the car, this one gets Android Auto: it requests the car by itself and the others hand it over without asking. Choose the same phone on every phone.",
+                            "Sind zwei Handys im Auto, bekommt dieses Android Auto: Es fordert das Auto selbstständig an, die anderen geben es ohne Rückfrage ab. Wähle auf allen Handys dasselbe Handy."),
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FilterChip(selected = preferred.isBlank(), onClick = { preferred = ""; Prefs.setPreferredName(c.ctx, "") }, label = { Text(tr("Ninguno", "None", "Keines")) })
+                        (Prefs.knownNames(c.ctx) + preferred + Presence.myName).filter { it.isNotBlank() }.toSortedSet().forEach { n ->
+                            FilterChip(selected = preferred == n, onClick = { preferred = n; Prefs.setPreferredName(c.ctx, n) }, label = { Text(n) })
+                        }
+                    }
+                    var typed by remember { mutableStateOf("") }
+                    Text(tr("Sin dongle: escribe el nombre Bluetooth del otro celular (tal como aparece en sus ajustes de Bluetooth).",
+                        "Without the dongle: type the Bluetooth name of the other phone (exactly as shown in its Bluetooth settings).",
+                        "Ohne Dongle: Trage den Bluetooth-Namen des anderen Handys ein (genau wie in dessen Bluetooth-Einstellungen)."),
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    androidx.compose.material3.OutlinedTextField(value = typed, onValueChange = { typed = it }, singleLine = true,
+                        label = { Text(tr("Nombre Bluetooth", "Bluetooth name", "Bluetooth-Name")) }, modifier = Modifier.fillMaxWidth())
+                    androidx.compose.material3.Button(enabled = typed.isNotBlank(), onClick = {
+                        preferred = typed.trim(); Prefs.setPreferredName(c.ctx, preferred); typed = ""
+                    }) { Text(tr("Usar como prioridad", "Use as priority", "Als Vorrang setzen")) }
+                }
+                HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = .4f))
+                SettingRow(tr("Cambio agresivo", "Aggressive switch", "Aggressiver Wechsel"), tr("Al cambiar, olvida el celular actual (hay que re-emparejarlo)", "When switching, forgets the current phone (it has to be paired again)", "Beim Wechsel wird das aktuelle Handy vergessen (muss neu gekoppelt werden)"), aggressive) { onAggressive(it) }
+            }
+        }
+
         if (s == null) {
             item { OfflineCard(loading = false, error = tr("Conecta el celular al WiFi del dongle (AutoKit_xx).", "Connect the phone to the dongle's WiFi (AutoKit_xx).", "Verbinde das Handy mit dem WLAN des Dongles (AutoKit_xx).")) }
             return@LazyColumn
@@ -214,72 +280,6 @@ fun SettingsTab(c: Ctl, aggressive: Boolean, onAggressive: (Boolean) -> Unit) {
                         }
                     }
                 }
-            }
-        }
-
-        // ---- This app ----------------------------------------------------------------------------
-        item { SectionTitle(tr("Esta app", "This app", "Diese App")) }
-        item {
-            SoftCard {
-                var lang by remember { mutableStateOf(Prefs.language(c.ctx)) }
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(tr("Idioma", "Language", "Sprache"), fontWeight = FontWeight.SemiBold)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf("" to tr("Sistema", "System", "System"), "de" to "Deutsch", "en" to "English", "es" to "Español").forEach { (code, label) ->
-                            FilterChip(selected = lang == code, onClick = {
-                                lang = code; Prefs.setLanguage(c.ctx, code); langOverride = code
-                                (c.ctx as? android.app.Activity)?.recreate()
-                            }, label = { Text(label) })
-                        }
-                    }
-                }
-                HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = .4f))
-                var autostart by remember { mutableStateOf(Prefs.autostart(c.ctx)) }
-                SettingRow(tr("Iniciar en segundo plano", "Start in background", "Im Hintergrund starten"), tr("Inicia el servicio solo, sin abrir la app: al conectar con un dispositivo Bluetooth de la lista y, si quieres, al encender el celular", "Starts the service by itself without opening the app: when a Bluetooth device from the list connects and, if you like, when the phone boots", "Startet den Dienst von selbst, ohne die App zu öffnen: bei Verbindung mit einem Bluetooth-Gerät aus der Liste und, wenn gewünscht, beim Einschalten des Handys"), autostart) { autostart = it; Prefs.setAutostart(c.ctx, it) }
-                var bootStart by remember { mutableStateOf(Prefs.bootStart(c.ctx)) }
-                SettingRow(tr("También al encender el celular", "Also when the phone boots", "Auch beim Einschalten des Handys"), tr("Más fiable que solo Bluetooth, pero el servicio queda activo siempre", "More reliable than Bluetooth alone, but the service then stays active all the time", "Zuverlässiger als nur Bluetooth, der Dienst läuft dann aber dauerhaft"), bootStart) { bootStart = it; Prefs.setBootStart(c.ctx, it) }
-                var stopDisc by remember { mutableStateOf(Prefs.stopOnDisconnect(c.ctx)) }
-                SettingRow(tr("Detener al desconectar", "Stop when disconnected", "Beim Trennen beenden"), tr("Detiene el servicio 3 minutos después de perder el Bluetooth del dongle. Ahorra batería; desactivado por defecto", "Stops the service 3 minutes after the dongle's Bluetooth is lost. Saves battery; off by default", "Beendet den Dienst 3 Minuten nach Verlust der Bluetooth-Verbindung zum Dongle. Spart Akku; standardmäßig aus"), stopDisc) { stopDisc = it; Prefs.setStopOnDisconnect(c.ctx, it) }
-                var trig by remember { mutableStateOf(Prefs.triggers(c.ctx)) }
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    androidx.compose.material3.OutlinedTextField(value = trig, onValueChange = { trig = it; Prefs.setTriggers(c.ctx, it) }, singleLine = true,
-                        label = { Text(tr("Nombres Bluetooth que inician la app", "Bluetooth names that start the app", "Bluetooth-Namen, die die App starten")) }, modifier = Modifier.fillMaxWidth())
-                    Text(tr("Separados por coma, sin distinguir mayúsculas; basta una parte del nombre. Ejemplo: AutoKit_, Skoda BT",
-                        "Comma separated, case-insensitive, part of the name is enough. Example: AutoKit_, Skoda BT",
-                        "Mit Komma getrennt, Groß-/Kleinschreibung egal, ein Teil des Namens genügt. Beispiel: AutoKit_, Skoda BT"),
-                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = .4f))
-                var auto by remember { mutableStateOf(Prefs.autoAccept(c.ctx)) }
-                SettingRow(tr("Aceptar solicitudes automáticamente", "Accept requests automatically", "Anfragen automatisch annehmen"), tr("Cede el carro sin preguntar cuando otro celular lo pide", "Hands over the car without asking when another phone requests it", "Gibt das Auto ohne Rückfrage ab, wenn ein anderes Handy es anfordert"), auto) { auto = it; Prefs.setAutoAccept(c.ctx, it) }
-                HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = .4f))
-                var preferred by remember { mutableStateOf(Prefs.preferredName(c.ctx)) }
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(tr("Celular con prioridad", "Priority phone", "Vorrang-Handy"), fontWeight = FontWeight.SemiBold)
-                    Text(
-                        tr("Si dos celulares están en el carro, este se queda con Android Auto: pide el carro solo y acepta a los demás sin preguntar. Elige el mismo celular en todos los teléfonos.",
-                            "If two phones are in the car, this one gets Android Auto: it requests the car by itself and the others hand it over without asking. Choose the same phone on every phone.",
-                            "Sind zwei Handys im Auto, bekommt dieses Android Auto: Es fordert das Auto selbstständig an, die anderen geben es ohne Rückfrage ab. Wähle auf allen Handys dasselbe Handy."),
-                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        FilterChip(selected = preferred.isBlank(), onClick = { preferred = ""; Prefs.setPreferredName(c.ctx, "") }, label = { Text(tr("Ninguno", "None", "Keines")) })
-                        (Prefs.knownNames(c.ctx) + preferred + Presence.myName).filter { it.isNotBlank() }.toSortedSet().forEach { n ->
-                            FilterChip(selected = preferred == n, onClick = { preferred = n; Prefs.setPreferredName(c.ctx, n) }, label = { Text(n) })
-                        }
-                    }
-                    var typed by remember { mutableStateOf("") }
-                    Text(tr("Sin dongle: escribe el nombre Bluetooth del otro celular (tal como aparece en sus ajustes de Bluetooth).",
-                        "Without the dongle: type the Bluetooth name of the other phone (exactly as shown in its Bluetooth settings).",
-                        "Ohne Dongle: Trage den Bluetooth-Namen des anderen Handys ein (genau wie in dessen Bluetooth-Einstellungen)."),
-                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    androidx.compose.material3.OutlinedTextField(value = typed, onValueChange = { typed = it }, singleLine = true,
-                        label = { Text(tr("Nombre Bluetooth", "Bluetooth name", "Bluetooth-Name")) }, modifier = Modifier.fillMaxWidth())
-                    androidx.compose.material3.Button(enabled = typed.isNotBlank(), onClick = {
-                        preferred = typed.trim(); Prefs.setPreferredName(c.ctx, preferred); typed = ""
-                    }) { Text(tr("Usar como prioridad", "Use as priority", "Als Vorrang setzen")) }
-                }
-                HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = .4f))
-                SettingRow(tr("Cambio agresivo", "Aggressive switch", "Aggressiver Wechsel"), tr("Al cambiar, olvida el celular actual (hay que re-emparejarlo)", "When switching, forgets the current phone (it has to be paired again)", "Beim Wechsel wird das aktuelle Handy vergessen (muss neu gekoppelt werden)"), aggressive) { onAggressive(it) }
             }
         }
 
