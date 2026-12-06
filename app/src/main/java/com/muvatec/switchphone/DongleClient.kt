@@ -252,6 +252,11 @@ object Prefs {
     fun setTriggers(c: Context, v: String) = sp(c).edit().putString("triggers", v).apply()
     fun matchesTrigger(c: Context, name: String?): Boolean =
         !name.isNullOrBlank() && triggers(c).split(',', ';', '\n').map { it.trim() }.filter { it.isNotEmpty() }.any { name.contains(it, ignoreCase = true) }
+    fun stopOnDisconnect(c: Context) = sp(c).getBoolean("stop_on_disconnect", false)
+    fun setStopOnDisconnect(c: Context, v: Boolean) = sp(c).edit().putBoolean("stop_on_disconnect", v).apply()
+    fun markTrigger(c: Context, connected: Boolean) = sp(c).edit().putLong(if (connected) "trig_conn" else "trig_disc", System.currentTimeMillis()).apply()
+    /** True when the trigger device has been gone since the last connection. */
+    fun triggerGone(c: Context): Boolean = sp(c).getLong("trig_disc", 0L) > sp(c).getLong("trig_conn", 0L)
     fun bootStart(c: Context) = sp(c).getBoolean("boot_start", true)
     fun setBootStart(c: Context, v: Boolean) = sp(c).edit().putBoolean("boot_start", v).apply()
     fun autostart(c: Context) = sp(c).getBoolean("autostart", true)

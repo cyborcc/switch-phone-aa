@@ -341,6 +341,8 @@ class PresenceService : Service() {
         fun accept(ctx: Context) = ctx.startForegroundService(Intent(ctx, PresenceService::class.java).setAction(ACTION_ACCEPT))
         fun reject(ctx: Context) = ctx.startForegroundService(Intent(ctx, PresenceService::class.java).setAction(ACTION_REJECT))
 
+        fun stop(ctx: Context) { ctx.stopService(Intent(ctx, PresenceService::class.java)) }
+
         fun start(ctx: Context) {
             if (!Presence.hasPermissions(ctx)) return
             ctx.startForegroundService(Intent(ctx, PresenceService::class.java))
