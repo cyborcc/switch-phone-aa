@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Switch Phone</string>
+    <string name="app_name">Carlinkit Switch</string>
     <string name="shortcut_short">Use this phone</string>
     <string name="shortcut_long">Use this phone in the car</string>
 </resources>

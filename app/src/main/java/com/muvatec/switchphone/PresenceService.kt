@@ -53,7 +53,7 @@ class PresenceService : Service() {
     override fun onCreate() {
         super.onCreate()
         val nm = getSystemService(NotificationManager::class.java)
-        nm.createNotificationChannel(NotificationChannel(CH_IDLE, tr("Switch Phone en espera", "Switch Phone standby", "Switch Phone Bereitschaft"), NotificationManager.IMPORTANCE_MIN))
+        nm.createNotificationChannel(NotificationChannel(CH_IDLE, tr("Carlinkit Switch en espera", "Carlinkit Switch standby", "Carlinkit Switch Bereitschaft"), NotificationManager.IMPORTANCE_MIN))
         nm.createNotificationChannel(NotificationChannel(CH_ACTIVE, tr("Conectado al carro", "Connected to the car", "Mit dem Auto verbunden"), NotificationManager.IMPORTANCE_LOW))
         nm.createNotificationChannel(NotificationChannel(CH_OFFER, tr("Cambiar de celular", "Switch phone", "Handy wechseln"), NotificationManager.IMPORTANCE_HIGH))
         val n = foregroundNotification(Presence.selfProjecting)
@@ -219,7 +219,7 @@ class PresenceService : Service() {
         val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
         if (!active) {
             return NotificationCompat.Builder(this, CH_IDLE).setSmallIcon(R.drawable.ic_swap)
-                .setContentTitle("Switch Phone").setContentText(tr("Visible para cambiar de celular en el carro", "Visible for switching phones in the car", "Sichtbar zum Handy-Wechsel im Auto"))
+                .setContentTitle("Carlinkit Switch").setContentText(tr("Visible para cambiar de celular en el carro", "Visible for switching phones in the car", "Sichtbar zum Handy-Wechsel im Auto"))
                 .setContentIntent(open).setOngoing(true).setPriority(NotificationCompat.PRIORITY_MIN).build()
         }
         return NotificationCompat.Builder(this, CH_ACTIVE).setSmallIcon(R.drawable.ic_swap)

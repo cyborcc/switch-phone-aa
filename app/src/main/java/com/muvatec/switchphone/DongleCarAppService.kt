@@ -127,12 +127,12 @@ class DevicesScreen(ctx: CarContext) : Screen(ctx) {
         val strip = ActionStrip.Builder()
             .addAction(Action.Builder().setTitle(tr("Actualizar", "Refresh", "Aktualisieren")).setOnClickListener { refresh() }.build())
             .build()
-        val b = GridTemplate.Builder().setTitle("Switch Phone").setHeaderAction(Action.APP_ICON).setActionStrip(strip)
+        val b = GridTemplate.Builder().setTitle("Carlinkit Switch").setHeaderAction(Action.APP_ICON).setActionStrip(strip)
         val s = state
         if (loading && s == null) return b.setLoading(true).build()
         if (s == null) {
             return MessageTemplate.Builder(error ?: tr("Sin conexión con el dongle", "No connection to the dongle", "Keine Verbindung zum Dongle"))
-                .setTitle("Switch Phone").setHeaderAction(Action.APP_ICON)
+                .setTitle("Carlinkit Switch").setHeaderAction(Action.APP_ICON)
                 .addAction(Action.Builder().setTitle(tr("Reintentar", "Retry", "Erneut versuchen")).setOnClickListener { refresh() }.build())
                 .build()
         }

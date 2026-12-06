@@ -87,7 +87,7 @@ fun ToolsTab(c: Ctl) {
         item {
             SoftCard {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(tr("Guarda lo que hace Android Auto con esta app (si el carro la enlazó, tamaño de pantalla, toques). Úsalo después de conectar al carro si Switch Phone no aparece.", "Saves what Android Auto does with this app (whether the car bound it, screen size, taps). Use it after connecting to the car if Switch Phone doesn't show up.", "Speichert, was Android Auto mit dieser App macht (ob das Auto sie eingebunden hat, Bildschirmgröße, Eingaben). Nutze es nach dem Verbinden mit dem Auto, falls Switch Phone nicht erscheint."),
+                    Text(tr("Guarda lo que hace Android Auto con esta app (si el carro la enlazó, tamaño de pantalla, toques). Úsalo después de conectar al carro si Carlinkit Switch no aparece.", "Saves what Android Auto does with this app (whether the car bound it, screen size, taps). Use it after connecting to the car if Carlinkit Switch doesn't show up.", "Speichert, was Android Auto mit dieser App macht (ob das Auto sie eingebunden hat, Bildschirmgröße, Eingaben). Nutze es nach dem Verbinden mit dem Auto, falls Carlinkit Switch nicht erscheint."),
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     OutlinedButton(onClick = {
                         val txt = CarLog.read(c.ctx).ifBlank { "Sin eventos: Android Auto todavía no ha usado esta app." }
