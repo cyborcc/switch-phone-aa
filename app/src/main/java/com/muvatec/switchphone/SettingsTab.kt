@@ -221,6 +221,9 @@ fun SettingsTab(c: Ctl, aggressive: Boolean, onAggressive: (Boolean) -> Unit) {
         item { SectionTitle(tr("Esta app", "This app", "Diese App")) }
         item {
             SoftCard {
+                var autostart by remember { mutableStateOf(Prefs.autostart(c.ctx)) }
+                SettingRow(tr("Iniciar en segundo plano", "Start in background", "Im Hintergrund starten"), tr("Inicia el servicio al encender el celular y al conectarse al dongle por Bluetooth, sin abrir la app", "Starts the service when the phone boots and when it connects to the dongle over Bluetooth, without opening the app", "Startet den Dienst beim Einschalten des Handys und beim Bluetooth-Kontakt zum Dongle, ohne die App zu öffnen"), autostart) { autostart = it; Prefs.setAutostart(c.ctx, it) }
+                HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = .4f))
                 var auto by remember { mutableStateOf(Prefs.autoAccept(c.ctx)) }
                 SettingRow(tr("Aceptar solicitudes automáticamente", "Accept requests automatically", "Anfragen automatisch annehmen"), tr("Cede el carro sin preguntar cuando otro celular lo pide", "Hands over the car without asking when another phone requests it", "Gibt das Auto ohne Rückfrage ab, wenn ein anderes Handy es anfordert"), auto) { auto = it; Prefs.setAutoAccept(c.ctx, it) }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = .4f))
