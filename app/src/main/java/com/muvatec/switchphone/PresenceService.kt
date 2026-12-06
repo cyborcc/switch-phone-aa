@@ -21,8 +21,8 @@ import androidx.core.app.NotificationCompat
 
 /**
  * Foreground service that keeps the BLE beacon alive and owns the notifications:
- *  - this phone is projecting  -> permanent notification with "Desconectar" / "Abrir app"
- *  - another phone projecting  -> heads-up offer "Cambiar a este celular"
+ *  - this phone is projecting  -> permanent notification with tr("Desconectar", "Disconnect", "Trennen") / tr("Abrir app", "Open app", "App öffnen")
+ *  - another phone projecting  -> heads-up offer tr("Cambiar a este celular", "Switch to this phone", "Zu diesem Handy wechseln")
  *  - another phone asks for the dongle -> this (active) phone performs the switch
  */
 class PresenceService : Service() {
@@ -53,9 +53,9 @@ class PresenceService : Service() {
     override fun onCreate() {
         super.onCreate()
         val nm = getSystemService(NotificationManager::class.java)
-        nm.createNotificationChannel(NotificationChannel(CH_IDLE, "Switch Phone en espera", NotificationManager.IMPORTANCE_MIN))
-        nm.createNotificationChannel(NotificationChannel(CH_ACTIVE, "Conectado al carro", NotificationManager.IMPORTANCE_LOW))
-        nm.createNotificationChannel(NotificationChannel(CH_OFFER, "Cambiar de celular", NotificationManager.IMPORTANCE_HIGH))
+        nm.createNotificationChannel(NotificationChannel(CH_IDLE, tr("Switch Phone en espera", "Switch Phone standby", "Switch Phone Bereitschaft"), NotificationManager.IMPORTANCE_MIN))
+        nm.createNotificationChannel(NotificationChannel(CH_ACTIVE, tr("Conectado al carro", "Connected to the car", "Mit dem Auto verbunden"), NotificationManager.IMPORTANCE_LOW))
+        nm.createNotificationChannel(NotificationChannel(CH_OFFER, tr("Cambiar de celular", "Switch phone", "Handy wechseln"), NotificationManager.IMPORTANCE_HIGH))
         val n = foregroundNotification(Presence.selfProjecting)
         if (Build.VERSION.SDK_INT >= 29) startForeground(ID_FG, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE)
         else startForeground(ID_FG, n)
@@ -77,7 +77,7 @@ class PresenceService : Service() {
             ACTION_DISCONNECT -> disconnectNow()
             ACTION_REQUEST -> {
                 Presence.requestSwitch(this)
-                notifyOffer("Pidiendo el control…", "Esperando que el otro celular lo ceda (unos 30 s).", withActions = false)
+                notifyOffer(tr("Pidiendo el control…", "Requesting control…", "Fordere Steuerung an…"), tr("Esperando que el otro celular lo ceda (unos 30 s).", "Waiting for the other phone to hand it over (about 30 s).", "Warte, bis das andere Handy abgibt (etwa 30 s)."), withActions = false)
             }
             ACTION_TEST_REQUEST -> handleRequest("00000000")
             ACTION_ACCEPT -> acceptRequest()
@@ -121,8 +121,8 @@ class PresenceService : Service() {
                 offeredFor = null; dismissedFor = null
             } else if (offeredFor != other && dismissedFor != other) {
                 offeredFor = other
-                val name = Prefs.nameForHash(this, other) ?: "Otro celular"
-                notifyOffer("$name está usando el carro", "¿Quieres que Android Auto pase a este celular?", withActions = true)
+                val name = Prefs.nameForHash(this, other) ?: tr("Otro celular", "Another phone", "Anderes Handy")
+                notifyOffer(tr("$name está usando el carro", "$name is using the car", "$name nutzt das Auto"), tr("¿Quieres que Android Auto pase a este celular?", "Do you want Android Auto to switch to this phone?", "Soll Android Auto zu diesem Handy wechseln?"), withActions = true)
             }
         }
     }
@@ -130,11 +130,11 @@ class PresenceService : Service() {
     /** Requester side: show how the request ended. */
     private fun showResult(st: Presence.ReqState) {
         val nm = getSystemService(NotificationManager::class.java)
-        val who = Prefs.nameForHash(this, st.targetHash) ?: "El otro celular"
+        val who = Prefs.nameForHash(this, st.targetHash) ?: tr("El otro celular", "The other phone", "Das andere Handy")
         when (st.phase) {
-            Presence.ReqPhase.REJECTED -> resultNotification("$who rechazó la solicitud", "Puedes volver a intentarlo.", retry = true)
-            Presence.ReqPhase.TIMEOUT -> resultNotification("$who no respondió", "Revisa que el carro esté encendido y vuelve a intentarlo.", retry = true)
-            Presence.ReqPhase.ACCEPTED -> resultNotification("$who aceptó", "El dongle se reinicia; Android Auto pasa a este celular en unos 30 s.", retry = false)
+            Presence.ReqPhase.REJECTED -> resultNotification(tr("$who rechazó la solicitud", "$who declined the request", "$who hat die Anfrage abgelehnt"), tr("Puedes volver a intentarlo.", "You can try again.", "Du kannst es erneut versuchen."), retry = true)
+            Presence.ReqPhase.TIMEOUT -> resultNotification(tr("$who no respondió", "$who did not respond", "$who hat nicht geantwortet"), tr("Revisa que el carro esté encendido y vuelve a intentarlo.", "Make sure the car is on and try again.", "Prüfe, ob das Auto an ist, und versuche es erneut."), retry = true)
+            Presence.ReqPhase.ACCEPTED -> resultNotification(tr("$who aceptó", "$who accepted", "$who hat angenommen"), tr("El dongle se reinicia; Android Auto pasa a este celular en unos 30 s.", "The dongle is restarting; Android Auto switches to this phone in about 30 s.", "Der Dongle startet neu; Android Auto wechselt in etwa 30 s zu diesem Handy."), retry = false)
             Presence.ReqPhase.IDLE -> if (offeredFor == null) nm.cancel(ID_OFFER)
             Presence.ReqPhase.WAITING -> {}
         }
@@ -146,8 +146,8 @@ class PresenceService : Service() {
             .setContentTitle(title).setContentText(text).setContentIntent(open)
             .setPriority(NotificationCompat.PRIORITY_HIGH).setAutoCancel(true)
         if (retry) {
-            b.addAction(0, "Reintentar", servicePending(ACTION_REQUEST, 12))
-            b.addAction(0, "Cerrar", servicePending(ACTION_CLEAR, 17))
+            b.addAction(0, tr("Reintentar", "Retry", "Erneut versuchen"), servicePending(ACTION_REQUEST, 12))
+            b.addAction(0, tr("Cerrar", "Close", "Schließen"), servicePending(ACTION_CLEAR, 17))
         } else b.setTimeoutAfter(30_000)
         getSystemService(NotificationManager::class.java).notify(ID_OFFER, b.build())
     }
@@ -161,7 +161,7 @@ class PresenceService : Service() {
             runCatching { DongleClient(this).boxMonitor() }.onSuccess { m ->
                 if (m.temp >= HOT_C && now - lastHotAlertAt > 10 * 60_000L) {
                     lastHotAlertAt = now
-                    main.post { resultNotification("El dongle está muy caliente", "%.0f °C. Evita el sol directo o ponlo donde le dé el aire.".format(m.temp), retry = false) }
+                    main.post { resultNotification(tr("El dongle está muy caliente", "The dongle is very hot", "Der Dongle ist sehr heiß"), tr("%.0f °C. Evita el sol directo o ponlo donde le dé el aire.", "%.0f °C. Avoid direct sun or put it where it gets some air.", "%.0f °C. Direkte Sonne vermeiden oder an einen belüfteten Ort legen.").format(m.temp), retry = false) }
                 }
             }
         }.start()
@@ -175,15 +175,15 @@ class PresenceService : Service() {
         if (SwitchProgress.incoming && Presence.selfProjecting && SwitchProgress.active()) {
             // This phone took over: done.
             SwitchProgress.clear(); nm.cancel(ID_PROGRESS); progressShown = false
-            resultNotification("Conectado al carro", "Android Auto ya está con este celular.", retry = false)
+            resultNotification(tr("Conectado al carro", "Connected to the car", "Mit dem Auto verbunden"), tr("Android Auto ya está con este celular.", "Android Auto is now with this phone.", "Android Auto läuft jetzt mit diesem Handy."), retry = false)
             return
         }
         if (!SwitchProgress.active()) {
             if (progressShown) { nm.cancel(ID_PROGRESS); progressShown = false; SwitchProgress.clear() }
             return
         }
-        val title = if (SwitchProgress.incoming) "Conectando este celular al carro" else "Cediendo el carro a ${SwitchProgress.target}"
-        val text = if (SwitchProgress.late()) "Tarda más de lo normal: revisa que el Bluetooth esté encendido y Android Auto en automático."
+        val title = if (SwitchProgress.incoming) tr("Conectando este celular al carro", "Connecting this phone to the car", "Dieses Handy wird mit dem Auto verbunden") else tr("Cediendo el carro a ${SwitchProgress.target}", "Handing the car over to ${SwitchProgress.target}", "Auto wird an ${SwitchProgress.target} abgegeben")
+        val text = if (SwitchProgress.late()) tr("Tarda más de lo normal: revisa que el Bluetooth esté encendido y Android Auto en automático.", "Taking longer than usual: check that Bluetooth is on and Android Auto is set to automatic.", "Dauert länger als üblich: Prüfe, ob Bluetooth an ist und Android Auto auf automatisch steht.")
         else "${SwitchProgress.phase()}  ·  ~${SwitchProgress.remainingSec()} s"
         val n = NotificationCompat.Builder(this, CH_ACTIVE).setSmallIcon(R.drawable.ic_swap)
             .setContentTitle(title).setContentText(text).setOngoing(true).setOnlyAlertOnce(true)
@@ -202,8 +202,8 @@ class PresenceService : Service() {
         if (m.critical && now - lastMemAlertAt > 30 * 60_000L) {
             lastMemAlertAt = now
             resultNotification(
-                "Este celular va justo de memoria",
-                "RAM libre ${m.ramFreePct} % y swap usado ${m.swapUsedPct} %. Android Auto puede ir lento o no aceptar toques: cierra apps pesadas o reinicia el celular.",
+                tr("Este celular va justo de memoria", "This phone is low on memory", "Diesem Handy geht der Speicher aus"),
+                tr("RAM libre ${m.ramFreePct} % y swap usado ${m.swapUsedPct} %. Android Auto puede ir lento o no aceptar toques: cierra apps pesadas o reinicia el celular.", "Free RAM ${m.ramFreePct} % and swap used ${m.swapUsedPct} %. Android Auto may be slow or ignore taps: close heavy apps or restart the phone.", "Freier RAM ${m.ramFreePct} %, Swap belegt ${m.swapUsedPct} %. Android Auto kann langsam sein oder Eingaben ignorieren: schwere Apps schließen oder das Handy neu starten."),
                 retry = false,
             )
         }
@@ -213,16 +213,16 @@ class PresenceService : Service() {
         val open = PendingIntent.getActivity(this, 0, Intent(this, MainActivity::class.java), PendingIntent.FLAG_IMMUTABLE)
         if (!active) {
             return NotificationCompat.Builder(this, CH_IDLE).setSmallIcon(R.drawable.ic_swap)
-                .setContentTitle("Switch Phone").setContentText("Visible para cambiar de celular en el carro")
+                .setContentTitle("Switch Phone").setContentText(tr("Visible para cambiar de celular en el carro", "Visible for switching phones in the car", "Sichtbar zum Handy-Wechsel im Auto"))
                 .setContentIntent(open).setOngoing(true).setPriority(NotificationCompat.PRIORITY_MIN).build()
         }
         return NotificationCompat.Builder(this, CH_ACTIVE).setSmallIcon(R.drawable.ic_swap)
-            .setContentTitle("Conectado al carro")
-            .setContentText("Android Auto activo con este celular")
+            .setContentTitle(tr("Conectado al carro", "Connected to the car", "Mit dem Auto verbunden"))
+            .setContentText(tr("Android Auto activo con este celular", "Android Auto active with this phone", "Android Auto aktiv mit diesem Handy"))
             .setContentIntent(open).setOngoing(true).setOnlyAlertOnce(true)
             .setColor(0xFF2EB872.toInt())
-            .addAction(0, "Desconectar", servicePending(ACTION_DISCONNECT, 11))
-            .addAction(0, "Abrir app", open)
+            .addAction(0, tr("Desconectar", "Disconnect", "Trennen"), servicePending(ACTION_DISCONNECT, 11))
+            .addAction(0, tr("Abrir app", "Open app", "App öffnen"), open)
             .setPriority(NotificationCompat.PRIORITY_LOW).build()
     }
 
@@ -233,8 +233,8 @@ class PresenceService : Service() {
             .setPriority(NotificationCompat.PRIORITY_HIGH).setCategory(NotificationCompat.CATEGORY_RECOMMENDATION)
             .setAutoCancel(!withActions).setTimeoutAfter(if (withActions) 0 else 45_000)
         if (withActions) {
-            b.addAction(0, "Cambiar a este celular", servicePending(ACTION_REQUEST, 12))
-            b.addAction(0, "Ahora no", servicePending(ACTION_DISMISS, 13))
+            b.addAction(0, tr("Cambiar a este celular", "Switch to this phone", "Zu diesem Handy wechseln"), servicePending(ACTION_REQUEST, 12))
+            b.addAction(0, tr("Ahora no", "Not now", "Jetzt nicht"), servicePending(ACTION_DISMISS, 13))
         }
         getSystemService(NotificationManager::class.java).notify(ID_OFFER, b.build())
     }
@@ -245,7 +245,7 @@ class PresenceService : Service() {
 
     // ---- actions ----------------------------------------------------------------------------
 
-    /** "Desconectar": reboots the dongle so it lets go of this phone (it may reconnect by itself). */
+    /** tr("Desconectar", "Disconnect", "Trennen"): reboots the dongle so it lets go of this phone (it may reconnect by itself). */
     private fun disconnectNow() {
         Thread {
             val res = runCatching { DongleClient(this).restart() }
@@ -255,12 +255,12 @@ class PresenceService : Service() {
 
     /** Active phone: another saved phone asked for the dongle. Shows it in the car and as a notification. */
     private fun handleRequest(hash: String) {
-        val name = Prefs.nameForHash(this, hash) ?: "Otro celular"
+        val name = Prefs.nameForHash(this, hash) ?: tr("Otro celular", "Another phone", "Anderes Handy")
         RequestInbox.post(RequestInbox.Req(hash, name))
         if (Prefs.autoAccept(this)) { acceptRequest(); return }
         main.post {
-            val title = "$name quiere conectarse al carro"
-            val text = "Si aceptas, Android Auto pasa a ese celular."
+            val title = tr("$name quiere conectarse al carro", "$name wants to connect to the car", "$name möchte sich mit dem Auto verbinden")
+            val text = tr("Si aceptas, Android Auto pasa a ese celular.", "If you accept, Android Auto switches to that phone.", "Wenn du annimmst, wechselt Android Auto zu diesem Handy.")
             val accept = servicePending(ACTION_ACCEPT, 14)
             val reject = servicePending(ACTION_REJECT, 15)
             // Opens Switch Phone on the car screen when the heads-up is tapped.
@@ -273,8 +273,8 @@ class PresenceService : Service() {
                 .setContentTitle(title).setContentText(text)
                 .setPriority(NotificationCompat.PRIORITY_HIGH).setCategory(NotificationCompat.CATEGORY_CALL)
                 .setTimeoutAfter(60_000)
-                .addAction(0, "Aceptar", accept)
-                .addAction(0, "Rechazar", reject)
+                .addAction(0, tr("Aceptar", "Accept", "Annehmen"), accept)
+                .addAction(0, tr("Rechazar", "Decline", "Ablehnen"), reject)
                 // Shown by Android Auto as a heads-up on the car screen, whatever app is in front.
                 .extend(
                     CarAppExtender.Builder()
@@ -282,8 +282,8 @@ class PresenceService : Service() {
                         .setSmallIcon(R.drawable.ic_swap)
                         .setImportance(NotificationManager.IMPORTANCE_HIGH)
                         .setContentIntent(carOpen)
-                        .addAction(R.drawable.ic_swap, "Aceptar", accept)
-                        .addAction(R.drawable.ic_phone, "Rechazar", reject)
+                        .addAction(R.drawable.ic_swap, tr("Aceptar", "Accept", "Annehmen"), accept)
+                        .addAction(R.drawable.ic_phone, tr("Rechazar", "Decline", "Ablehnen"), reject)
                         .build()
                 )
             getSystemService(NotificationManager::class.java).notify(ID_REQUEST, b.build())
@@ -303,7 +303,7 @@ class PresenceService : Service() {
                 val me = st.devices.firstOrNull { st.isConnected(it) }
                 Log.d("SwitchPhone", "accepted request from ${target.label}")
                 client.switchTo(target, me, Prefs.aggressive(this))
-                main.post { notifyOffer("Cediendo el carro a ${target.label}", "El dongle se reinicia; vuelve en unos 30 s.", withActions = false) }
+                main.post { notifyOffer(tr("Cediendo el carro a ${target.label}", "Handing the car over to ${target.label}", "Auto wird an ${target.label} abgegeben"), tr("El dongle se reinicia; vuelve en unos 30 s.", "The dongle is restarting; it is back in about 30 s.", "Der Dongle startet neu; in etwa 30 s ist er zurück."), withActions = false) }
             }.onFailure { Log.d("SwitchPhone", "accept failed: $it") }
         }.start()
     }

@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Switch Phone</string>
+    <string name="shortcut_short">Dieses Handy verwenden</string>
+    <string name="shortcut_long">Dieses Handy im Auto verwenden</string>
+</resources>

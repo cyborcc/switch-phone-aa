@@ -78,7 +78,7 @@ class SurfaceScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
         NavigationTemplate.Builder()
             .setActionStrip(
                 ActionStrip.Builder()
-                    .addAction(Action.Builder().setTitle("Actualizar").setOnClickListener { refresh() }.build())
+                    .addAction(Action.Builder().setTitle(tr("Actualizar", "Refresh", "Aktualisieren")).setOnClickListener { refresh() }.build())
                     .build()
             )
             .build()
@@ -148,9 +148,9 @@ class SurfaceScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
         val subP = paint(th.sub, 14 * d)
         val st = state
         val subtitle = when {
-            loading && st == null -> "Buscando el dongle…"
-            st == null -> error ?: "Sin conexión con el dongle"
-            else -> "Activo: en uso · Disponible: visible · Guardado: no visible"
+            loading && st == null -> tr("Buscando el dongle…", "Looking for the dongle…", "Suche den Dongle…")
+            st == null -> error ?: tr("Sin conexión con el dongle", "No connection to the dongle", "Keine Verbindung zum Dongle")
+            else -> tr("Activo: en uso · Disponible: visible · Guardado: no visible", "Active: in use · Available: visible · Saved: not visible", "Aktiv: in Benutzung · Verfügbar: sichtbar · Gespeichert: nicht sichtbar")
         }
         c.drawText(fit(subtitle, subP, right - left), left, area.top + pad + 26 * d + 22 * d, subP)
 
@@ -160,7 +160,7 @@ class SurfaceScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
             when (st.statusOf(it)) { PhoneStatus.CONNECTED -> 0; PhoneStatus.NEARBY -> 1; PhoneStatus.SAVED -> 2 }
         }.take(6)
         if (devices.isEmpty()) {
-            c.drawText("El dongle no tiene celulares guardados", left, area.centerY().toFloat(), paint(th.sub, 18 * d))
+            c.drawText(tr("El dongle no tiene celulares guardados", "The dongle has no saved phones", "Der Dongle hat keine gespeicherten Handys"), left, area.centerY().toFloat(), paint(th.sub, 18 * d))
             return
         }
 
@@ -211,7 +211,7 @@ class SurfaceScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
         c.drawText(fit(dev.label, nameP, r.width() - 24 * d), r.centerX(), nameY, nameP)
 
         // Status pill
-        val label = when (status) { PhoneStatus.CONNECTED -> "ACTIVO"; PhoneStatus.NEARBY -> "DISPONIBLE"; PhoneStatus.SAVED -> "GUARDADO" }
+        val label = when (status) { PhoneStatus.CONNECTED -> tr("ACTIVO", "ACTIVE", "AKTIV"); PhoneStatus.NEARBY -> tr("DISPONIBLE", "AVAILABLE", "VERFÜGBAR"); PhoneStatus.SAVED -> tr("GUARDADO", "SAVED", "GESPEICHERT") }
         val pillP = paint(Color.WHITE, min(r.height() * 0.085f, 15 * d), bold = true).apply { textAlign = Paint.Align.CENTER }
         val pw = pillP.measureText(label) + 28 * d
         val ph = pillP.textSize + 14 * d
@@ -223,7 +223,7 @@ class SurfaceScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
         // Hint
         if (status != PhoneStatus.CONNECTED) {
             val hintP = paint(th.sub, min(r.height() * 0.075f, 13 * d)).apply { textAlign = Paint.Align.CENTER }
-            val hint = if (status == PhoneStatus.NEARBY) "Visible · toca para cambiar" else "No visible · toca para intentar"
+            val hint = if (status == PhoneStatus.NEARBY) tr("Visible · toca para cambiar", "Visible · tap to switch", "Sichtbar · zum Wechseln tippen") else tr("No visible · toca para intentar", "Not visible · tap to try", "Nicht sichtbar · zum Versuchen tippen")
             c.drawText(fit(hint, hintP, r.width() - 20 * d), r.centerX(), r.bottom - 14 * d, hintP)
             hits += r to { if (busyText == null) { pending = dev; render() } }
         }
@@ -243,10 +243,10 @@ class SurfaceScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
         val d = density
         val r = drawModal(c, th, area)
         val titleP = paint(th.text, 22 * d, bold = true).apply { textAlign = Paint.Align.CENTER }
-        c.drawText(fit("¿Cambiar a ${dev.label}?", titleP, r.width() - 32 * d), r.centerX(), r.top + 50 * d, titleP)
+        c.drawText(fit(tr("¿Cambiar a ${dev.label}?", "Switch to ${dev.label}?", "Zu ${dev.label} wechseln?"), titleP, r.width() - 32 * d), r.centerX(), r.top + 50 * d, titleP)
         val current = st.devices.firstOrNull { st.isConnected(it) }
         val subP = paint(th.sub, 15 * d).apply { textAlign = Paint.Align.CENTER }
-        val line = if (current != null) "Se desconectará ${current.label}" else "Android Auto pasará a este celular"
+        val line = if (current != null) tr("Se desconectará ${current.label}", "${current.label} will be disconnected", "${current.label} wird getrennt") else tr("Android Auto pasará a este celular", "Android Auto will switch to this phone", "Android Auto wechselt zu diesem Handy")
         c.drawText(fit(line, subP, r.width() - 32 * d), r.centerX(), r.top + 82 * d, subP)
 
         val bh = 52 * d
@@ -258,8 +258,8 @@ class SurfaceScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
         c.drawRoundRect(cancel, bh / 2, bh / 2, outline)
         c.drawRoundRect(ok, bh / 2, bh / 2, paint(th.blue))
         val bp = paint(th.text, 17 * d, bold = true).apply { textAlign = Paint.Align.CENTER }
-        c.drawText("Cancelar", cancel.centerX(), cancel.centerY() + 6 * d, bp)
-        c.drawText("Cambiar", ok.centerX(), ok.centerY() + 6 * d, paint(Color.WHITE, 17 * d, bold = true).apply { textAlign = Paint.Align.CENTER })
+        c.drawText(tr("Cancelar", "Cancel", "Abbrechen"), cancel.centerX(), cancel.centerY() + 6 * d, bp)
+        c.drawText(tr("Cambiar", "Switch", "Wechseln"), ok.centerX(), ok.centerY() + 6 * d, paint(Color.WHITE, 17 * d, bold = true).apply { textAlign = Paint.Align.CENTER })
 
         hits += RectF(0f, 0f, width.toFloat(), height.toFloat()) to { }          // swallow taps outside
         hits += cancel to { pending = null; render() }
@@ -270,9 +270,9 @@ class SurfaceScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
         val d = density
         val r = drawModal(c, th, area)
         val titleP = paint(th.text, 22 * d, bold = true).apply { textAlign = Paint.Align.CENTER }
-        c.drawText(fit("${req.name} quiere conectarse", titleP, r.width() - 32 * d), r.centerX(), r.top + 50 * d, titleP)
+        c.drawText(fit(tr("${req.name} quiere conectarse", "${req.name} wants to connect", "${req.name} möchte sich verbinden"), titleP, r.width() - 32 * d), r.centerX(), r.top + 50 * d, titleP)
         val subP = paint(th.sub, 15 * d).apply { textAlign = Paint.Align.CENTER }
-        c.drawText(fit("Si aceptas, Android Auto pasa a ese celular", subP, r.width() - 32 * d), r.centerX(), r.top + 82 * d, subP)
+        c.drawText(fit(tr("Si aceptas, Android Auto pasa a ese celular", "If you accept, Android Auto switches to that phone", "Wenn du annimmst, wechselt Android Auto zu diesem Handy"), subP, r.width() - 32 * d), r.centerX(), r.top + 82 * d, subP)
         val bh = 52 * d
         val bw = (r.width() - 24 * d * 3) / 2
         val by = r.bottom - 24 * d - bh
@@ -280,8 +280,8 @@ class SurfaceScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
         val ok = RectF(no.right + 24 * d, by, no.right + 24 * d + bw, by + bh)
         c.drawRoundRect(no, bh / 2, bh / 2, paint(th.gray).apply { style = Paint.Style.STROKE; strokeWidth = 2 * d })
         c.drawRoundRect(ok, bh / 2, bh / 2, paint(th.green))
-        c.drawText("Rechazar", no.centerX(), no.centerY() + 6 * d, paint(th.text, 17 * d, bold = true).apply { textAlign = Paint.Align.CENTER })
-        c.drawText("Aceptar", ok.centerX(), ok.centerY() + 6 * d, paint(Color.WHITE, 17 * d, bold = true).apply { textAlign = Paint.Align.CENTER })
+        c.drawText(tr("Rechazar", "Decline", "Ablehnen"), no.centerX(), no.centerY() + 6 * d, paint(th.text, 17 * d, bold = true).apply { textAlign = Paint.Align.CENTER })
+        c.drawText(tr("Aceptar", "Accept", "Annehmen"), ok.centerX(), ok.centerY() + 6 * d, paint(Color.WHITE, 17 * d, bold = true).apply { textAlign = Paint.Align.CENTER })
         hits += RectF(0f, 0f, width.toFloat(), height.toFloat()) to { }
         hits += no to { PresenceService.reject(carContext) }
         hits += ok to { PresenceService.accept(carContext) }
@@ -294,7 +294,7 @@ class SurfaceScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
         val p = paint(th.text, 20 * d, bold = true).apply { textAlign = Paint.Align.CENTER }
         c.drawText(fit(text, p, r.width() - 32 * d), r.centerX(), r.top + 62 * d, p)
         val sub = paint(th.sub, 15 * d).apply { textAlign = Paint.Align.CENTER }
-        val line = if (SwitchProgress.active()) "${SwitchProgress.phase()}  ·  ~${SwitchProgress.remainingSec()} s" else "Un momento…"
+        val line = if (SwitchProgress.active()) "${SwitchProgress.phase()}  ·  ~${SwitchProgress.remainingSec()} s" else tr("Un momento…", "One moment…", "Einen Moment…")
         c.drawText(fit(line, sub, r.width() - 32 * d), r.centerX(), r.top + 94 * d, sub)
         // progress bar
         val bw = r.width() - 64 * d
@@ -312,7 +312,7 @@ class SurfaceScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
     }
 
     private fun startSwitch(target: Device, current: Device?) {
-        busyText = "Cambiando a ${target.label}…"
+        busyText = tr("Cambiando a ${target.label}…", "Switching to ${target.label}…", "Wechsle zu ${target.label}…")
         render()
         Thread {
             val res = runCatching { client.switchTo(target, current, Prefs.aggressive(carContext)) }
@@ -321,7 +321,7 @@ class SurfaceScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
                 if (res.isSuccess) { main.postDelayed({ busyText = null; render() }, 12_000); scheduleBusyRedraw() } else busyText = null
                 CarToast.makeText(
                     carContext,
-                    res.fold({ "Listo: conectando ${target.label}" }, { "Error: ${it.message}" }),
+                    res.fold({ tr("Listo: conectando ${target.label}", "Done: connecting ${target.label}", "Fertig: ${target.label} verbindet sich") }, { tr("Error: ${it.message}", "Error: ${it.message}", "Fehler: ${it.message}") }),
                     CarToast.LENGTH_LONG,
                 ).show()
                 render()

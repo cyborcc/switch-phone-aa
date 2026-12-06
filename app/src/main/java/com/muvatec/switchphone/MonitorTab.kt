@@ -65,19 +65,19 @@ fun MonitorTab(c: Ctl) {
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item { ScreenTitle("Monitor", "Este celular y el dongle en vivo", null) }
+        item { ScreenTitle("Monitor", tr("Este celular y el dongle en vivo", "This phone and the dongle, live", "Dieses Handy und der Dongle live"), null) }
         mem?.let { pm ->
             item { PhoneCard(pm) }
         }
         val m = now
         if (m == null) {
-            item { OfflineCard(loading = error == null, error = error ?: "Conecta el celular al WiFi del dongle (AutoKit_xx).") }
+            item { OfflineCard(loading = error == null, error = error ?: tr("Conecta el celular al WiFi del dongle (AutoKit_xx).", "Connect the phone to the dongle's WiFi (AutoKit_xx).", "Verbinde das Handy mit dem WLAN des Dongles (AutoKit_xx).")) }
             return@LazyColumn
         }
         val load = when { m.cpu >= 85 -> HOT; m.cpu >= 60 -> WARN; else -> OK }
         val memColor = when { m.mem >= 90 -> HOT; m.mem >= 75 -> WARN; else -> BLUE }
         val tempColor = when { m.temp >= 75 -> HOT; m.temp >= 60 -> WARN; else -> OK }
-        val tempText = when { m.temp >= 75 -> "Muy caliente"; m.temp >= 60 -> "Tibio"; else -> "Normal" }
+        val tempText = when { m.temp >= 75 -> tr("Muy caliente", "Very hot", "Sehr heiß"); m.temp >= 60 -> tr("Tibio", "Warm", "Warm"); else -> tr("Normal", "Normal", "Normal") }
 
         item {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -87,7 +87,7 @@ fun MonitorTab(c: Ctl) {
                     }
                 }
                 Box(Modifier.weight(1f)) {
-                    ChartCard("Memoria", "en uso") {
+                    ChartCard(tr("Memoria", "Memory", "Speicher"), tr("en uso", "in use", "belegt")) {
                         Donut(listOf((m.mem / 100.0).toFloat() to memColor), "%.0f%%".format(m.mem))
                     }
                 }
@@ -96,7 +96,7 @@ fun MonitorTab(c: Ctl) {
         item {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Box(Modifier.weight(1f)) {
-                    ChartCard("Temperatura", tempText, tempColor) {
+                    ChartCard(tr("Temperatura", "Temperature", "Temperatur"), tempText, tempColor) {
                         Donut(listOf((m.temp / 100.0).toFloat() to tempColor), "%.0f°".format(m.temp))
                     }
                 }
@@ -113,13 +113,13 @@ fun MonitorTab(c: Ctl) {
         }
         item {
             Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                Legend(OK, "Recibido ↓")
-                Legend(BLUE, "Enviado ↑")
+                Legend(OK, tr("Recibido ↓", "Received ↓", "Empfangen ↓"))
+                Legend(BLUE, tr("Enviado ↑", "Sent ↑", "Gesendet ↑"))
             }
         }
         item {
             Text(
-                "Se actualiza cada 2 s. Si la temperatura llega a 75 °C con Android Auto activo, el celular avisa con una notificación.",
+                tr("Se actualiza cada 2 s. Si la temperatura llega a 75 °C con Android Auto activo, el celular avisa con una notificación.", "Updates every 2 s. If the temperature reaches 75 °C while Android Auto is active, the phone warns you with a notification.", "Aktualisiert alle 2 s. Erreicht die Temperatur 75 °C bei aktivem Android Auto, warnt das Handy mit einer Benachrichtigung."),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 4.dp),
             )
@@ -177,23 +177,23 @@ private fun PhoneCard(pm: PhoneMem) {
     val swapColor = when { pm.swapUsedPct > 85 -> HOT; pm.swapUsedPct > 75 -> WARN; else -> OK }
     SoftCard {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("Este celular", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Text(tr("Este celular", "This phone", "Dieses Handy"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Box(Modifier.weight(1f)) {
-                    ChartCard("RAM libre", "${pm.availMb} de ${pm.totalMb} MB", flat = true) {
+                    ChartCard(tr("RAM libre", "Free RAM", "Freier RAM"), tr("${pm.availMb} de ${pm.totalMb} MB", "${pm.availMb} of ${pm.totalMb} MB", "${pm.availMb} von ${pm.totalMb} MB"), flat = true) {
                         Donut(listOf(pm.ramFreePct / 100f to ramColor), "${pm.ramFreePct}%")
                     }
                 }
                 Box(Modifier.weight(1f)) {
-                    ChartCard("Swap en uso", "${pm.swapTotalMb - pm.swapFreeMb} de ${pm.swapTotalMb} MB", flat = true) {
+                    ChartCard(tr("Swap en uso", "Swap in use", "Swap belegt"), tr("${pm.swapTotalMb - pm.swapFreeMb} de ${pm.swapTotalMb} MB", "${pm.swapTotalMb - pm.swapFreeMb} of ${pm.swapTotalMb} MB", "${pm.swapTotalMb - pm.swapFreeMb} von ${pm.swapTotalMb} MB"), flat = true) {
                         Donut(listOf(pm.swapUsedPct / 100f to swapColor), "${pm.swapUsedPct}%")
                     }
                 }
             }
             val msg = when {
-                pm.critical -> "Memoria casi agotada: Android Auto puede ir lento y no aceptar toques. Cierra apps pesadas o reinicia el celular."
-                pm.warning -> "Memoria justa. Si Android Auto se pone lento, cierra apps en segundo plano."
-                else -> "Memoria en buen estado."
+                pm.critical -> tr("Memoria casi agotada: Android Auto puede ir lento y no aceptar toques. Cierra apps pesadas o reinicia el celular.", "Memory almost exhausted: Android Auto may be slow and ignore taps. Close heavy apps or restart the phone.", "Speicher fast erschöpft: Android Auto kann langsam sein und Eingaben ignorieren. Schwere Apps schließen oder das Handy neu starten.")
+                pm.warning -> tr("Memoria justa. Si Android Auto se pone lento, cierra apps en segundo plano.", "Memory is tight. If Android Auto gets slow, close background apps.", "Speicher knapp. Wenn Android Auto langsam wird, Hintergrund-Apps schließen.")
+                else -> tr("Memoria en buen estado.", "Memory is fine.", "Speicher in Ordnung.")
             }
             Text(msg, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.SemiBold,
                 color = if (pm.critical) HOT else if (pm.warning) WARN else MaterialTheme.colorScheme.onSurfaceVariant)

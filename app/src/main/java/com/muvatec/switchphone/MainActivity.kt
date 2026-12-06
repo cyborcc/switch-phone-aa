@@ -132,15 +132,15 @@ private fun PhoneStatus.color() = when (this) {
 }
 
 private fun PhoneStatus.title() = when (this) {
-    PhoneStatus.CONNECTED -> "ACTIVO"
-    PhoneStatus.NEARBY -> "DISPONIBLE"
-    PhoneStatus.SAVED -> "GUARDADO"
+    PhoneStatus.CONNECTED -> tr("ACTIVO", "ACTIVE", "AKTIV")
+    PhoneStatus.NEARBY -> tr("DISPONIBLE", "AVAILABLE", "VERFÜGBAR")
+    PhoneStatus.SAVED -> tr("GUARDADO", "SAVED", "GESPEICHERT")
 }
 
 private fun PhoneStatus.detail() = when (this) {
-    PhoneStatus.CONNECTED -> "Conexión actual"
-    PhoneStatus.NEARBY -> "Visible por Bluetooth"
-    PhoneStatus.SAVED -> "No visible ahora"
+    PhoneStatus.CONNECTED -> tr("Conexión actual", "Current connection", "Aktuelle Verbindung")
+    PhoneStatus.NEARBY -> tr("Visible por Bluetooth", "Visible via Bluetooth", "Per Bluetooth sichtbar")
+    PhoneStatus.SAVED -> tr("No visible ahora", "Not visible now", "Gerade nicht sichtbar")
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -178,7 +178,7 @@ fun DongleApp() {
         scope.launch {
             runCatching { withContext(Dispatchers.IO) { block() } }
                 .onSuccess { snack.showSnackbar(msg) }
-                .onFailure { snack.showSnackbar("Error: ${it.message}") }
+                .onFailure { snack.showSnackbar(tr("Error: ${it.message}", "Error: ${it.message}", "Fehler: ${it.message}")) }
             refresh()
         }
     }
@@ -210,7 +210,7 @@ fun DongleApp() {
                         contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-            item { ScreenTitle("Switch Phone", "Elige qué celular usa Android Auto") { refresh() } }
+            item { ScreenTitle("Switch Phone", tr("Elige qué celular usa Android Auto", "Choose which phone uses Android Auto", "Wähle, welches Handy Android Auto nutzt")) { refresh() } }
 
                 @Suppress("UNUSED_EXPRESSION") tick
                 if (SwitchProgress.active()) item { SwitchProgressCard() }
@@ -218,48 +218,48 @@ fun DongleApp() {
                     SoftCard {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                             run {
-                                val other = Presence.activeOthers().firstOrNull()?.let { Prefs.nameForHash(ctx, it) ?: "Otro celular" }
+                                val other = Presence.activeOthers().firstOrNull()?.let { Prefs.nameForHash(ctx, it) ?: tr("Otro celular", "Another phone", "Anderes Handy") }
                                 val btOn = Presence.bluetoothOn(ctx)
                                 val perms = Presence.hasPermissions(ctx)
                                 if (!perms) {
-                                    Text("Faltan permisos de Bluetooth: sin ellos no puedo ver quién usa el carro ni pedirlo.", color = Color(0xFFE5A100), fontWeight = FontWeight.SemiBold)
+                                    Text(tr("Faltan permisos de Bluetooth: sin ellos no puedo ver quién usa el carro ni pedirlo.", "Bluetooth permissions are missing: without them I can't see who is using the car or request it.", "Bluetooth-Berechtigungen fehlen: Ohne sie sehe ich nicht, wer das Auto nutzt, und kann es nicht anfordern."), color = Color(0xFFE5A100), fontWeight = FontWeight.SemiBold)
                                     OutlinedButton(onClick = {
                                         val req = Presence.requiredPermissions().toMutableList()
                                         if (android.os.Build.VERSION.SDK_INT >= 33) req += android.Manifest.permission.POST_NOTIFICATIONS
                                         permLauncher.launch(req.toTypedArray())
-                                    }, modifier = Modifier.fillMaxWidth()) { Text("Dar permisos") }
+                                    }, modifier = Modifier.fillMaxWidth()) { Text(tr("Dar permisos", "Grant permissions", "Berechtigungen erteilen")) }
                                 } else if (!btOn) {
-                                    Text("El Bluetooth está apagado: así no puedo ver quién usa el carro ni pedirlo.", color = Color(0xFFE5A100), fontWeight = FontWeight.SemiBold)
+                                    Text(tr("El Bluetooth está apagado: así no puedo ver quién usa el carro ni pedirlo.", "Bluetooth is off: I can't see who is using the car or request it.", "Bluetooth ist aus: So sehe ich nicht, wer das Auto nutzt, und kann es nicht anfordern."), color = Color(0xFFE5A100), fontWeight = FontWeight.SemiBold)
                                     OutlinedButton(onClick = {
                                         runCatching { ctx.startActivity(android.content.Intent(android.bluetooth.BluetoothAdapter.ACTION_REQUEST_ENABLE)) }
-                                    }, modifier = Modifier.fillMaxWidth()) { Text("Activar Bluetooth") }
+                                    }, modifier = Modifier.fillMaxWidth()) { Text(tr("Activar Bluetooth", "Turn on Bluetooth", "Bluetooth einschalten")) }
                                 } else if (other == null && Presence.reqState.phase == Presence.ReqPhase.IDLE) {
                                     Text(
-                                        if (Presence.heardCount() == 0) "Buscando por Bluetooth… no veo ningún otro celular con Switch Phone. Si el carro está encendido, ábrela también en el otro celular."
-                                        else "Hay ${Presence.heardCount()} celular(es) cerca, pero ninguno está usando el carro ahora.",
+                                        if (Presence.heardCount() == 0) tr("Buscando por Bluetooth… no veo ningún otro celular con Switch Phone. Si el carro está encendido, ábrela también en el otro celular.", "Searching via Bluetooth… I don't see any other phone with Switch Phone. If the car is on, open the app on the other phone too.", "Suche per Bluetooth… ich sehe kein anderes Handy mit Switch Phone. Wenn das Auto an ist, öffne die App auch auf dem anderen Handy.")
+                                        else tr("Hay ${Presence.heardCount()} celular(es) cerca, pero ninguno está usando el carro ahora.", "${Presence.heardCount()} phone(s) nearby, but none is using the car right now.", "${Presence.heardCount()} Handy(s) in der Nähe, aber keines nutzt gerade das Auto."),
                                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                                 val rs = Presence.reqState
-                                val who = Prefs.nameForHash(ctx, rs.targetHash) ?: other ?: "El otro celular"
+                                val who = Prefs.nameForHash(ctx, rs.targetHash) ?: other ?: tr("El otro celular", "The other phone", "Das andere Handy")
                                 when (rs.phase) {
                                     Presence.ReqPhase.WAITING -> {
-                                        Text("Esperando respuesta de $who…", fontWeight = FontWeight.SemiBold)
+                                        Text(tr("Esperando respuesta de $who…", "Waiting for a reply from $who…", "Warte auf Antwort von $who…"), fontWeight = FontWeight.SemiBold)
                                         androidx.compose.material3.LinearProgressIndicator(Modifier.fillMaxWidth())
-                                        Text("Aparece en la pantalla del carro y en su celular.", style = MaterialTheme.typography.bodySmall,
+                                        Text(tr("Aparece en la pantalla del carro y en su celular.", "It shows on the car screen and on their phone.", "Erscheint auf dem Auto-Display und auf dem Handy."), style = MaterialTheme.typography.bodySmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                        OutlinedButton(onClick = { Presence.clearRequest(ctx) }, Modifier.fillMaxWidth()) { Text("Cancelar") }
+                                        OutlinedButton(onClick = { Presence.clearRequest(ctx) }, Modifier.fillMaxWidth()) { Text(tr("Cancelar", "Cancel", "Abbrechen")) }
                                     }
-                                    Presence.ReqPhase.ACCEPTED -> Text("$who aceptó. Conectando este celular…", fontWeight = FontWeight.Bold, color = Active)
+                                    Presence.ReqPhase.ACCEPTED -> Text(tr("$who aceptó. Conectando este celular…", "$who accepted. Connecting this phone…", "$who hat angenommen. Dieses Handy verbindet sich…"), fontWeight = FontWeight.Bold, color = Active)
                                     else -> {
                                         if (rs.phase == Presence.ReqPhase.REJECTED)
-                                            Text("$who rechazó la solicitud", fontWeight = FontWeight.Bold, color = Color(0xFFE5484D))
+                                            Text(tr("$who rechazó la solicitud", "$who declined the request", "$who hat die Anfrage abgelehnt"), fontWeight = FontWeight.Bold, color = Color(0xFFE5484D))
                                         else if (rs.phase == Presence.ReqPhase.TIMEOUT)
-                                            Text("$who no respondió", fontWeight = FontWeight.Bold, color = Color(0xFFE5A100))
+                                            Text(tr("$who no respondió", "$who did not respond", "$who hat nicht geantwortet"), fontWeight = FontWeight.Bold, color = Color(0xFFE5A100))
                                         else if (other != null)
-                                            Text("$other está usando el carro", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                            Text(tr("$other está usando el carro", "$other is using the car", "$other nutzt das Auto"), color = MaterialTheme.colorScheme.onSurfaceVariant)
                                         Button(enabled = other != null || rs.phase != Presence.ReqPhase.IDLE, onClick = { PresenceService.requestHere(ctx) }, modifier = Modifier.fillMaxWidth()) {
                                             Icon(Icons.Filled.SwapHoriz, null); Spacer(Modifier.size(8.dp))
-                                            Text(if (rs.phase == Presence.ReqPhase.IDLE) "Solicitar conexión" else "Reintentar")
+                                            Text(if (rs.phase == Presence.ReqPhase.IDLE) tr("Solicitar conexión", "Request connection", "Verbindung anfordern") else tr("Reintentar", "Retry", "Erneut versuchen"))
                                         }
                                     }
                                 }
@@ -274,7 +274,7 @@ fun DongleApp() {
                 // Not on the dongle's WiFi: still show who is using the car and who is around, using Bluetooth presence only.
                 val known = Prefs.knownNames(ctx).sorted()
                 if (known.isNotEmpty()) {
-                    item { SectionTitle("Celulares conocidos") }
+                    item { SectionTitle(tr("Celulares conocidos", "Known phones", "Bekannte Handys")) }
                     items(known, key = { it }) { n ->
                         val me = n.trim().equals(Presence.myName.trim(), ignoreCase = true)
                         val st = when {
@@ -290,13 +290,13 @@ fun DongleApp() {
                 item { DongleCard(s) }
                 item {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.weight(1f)) { SectionTitle("Celulares") }
+                        Box(Modifier.weight(1f)) { SectionTitle(tr("Celulares", "Phones", "Handys")) }
                         TextButton(onClick = { baseline = s.devices.map { it.id }.toSet(); addOpen = true }) {
-                            Icon(Icons.Filled.Add, null, Modifier.size(18.dp)); Spacer(Modifier.size(4.dp)); Text("Agregar celular")
+                            Icon(Icons.Filled.Add, null, Modifier.size(18.dp)); Spacer(Modifier.size(4.dp)); Text(tr("Agregar celular", "Add phone", "Handy hinzufügen"))
                         }
                     }
                 }
-                if (s.devices.isEmpty()) item { Hint("El dongle no tiene celulares guardados todavía.") }
+                if (s.devices.isEmpty()) item { Hint(tr("El dongle no tiene celulares guardados todavía.", "The dongle has no saved phones yet.", "Der Dongle hat noch keine gespeicherten Handys.")) }
                 items(s.devices.sortedBy { s.statusOf(it).ordinal }, key = { it.id }) { d ->
                     PhoneCard(
                         d = d, status = s.statusOf(d),
@@ -323,31 +323,31 @@ fun DongleApp() {
     }
 
     if (addOpen) {
-        val btName = state?.btName?.ifBlank { null } ?: Prefs.lastBtName(ctx).ifBlank { "el nombre del dongle (AutoKit_xxx)" }
+        val btName = state?.btName?.ifBlank { null } ?: Prefs.lastBtName(ctx).ifBlank { tr("el nombre del dongle (AutoKit_xxx)", "the dongle name (AutoKit_xxx)", "den Dongle-Namen (AutoKit_xxx)") }
         val added = state?.devices?.filter { it.id !in baseline }.orEmpty()
         AlertDialog(
             onDismissRequest = { addOpen = false },
-            title = { Text(if (added.isEmpty()) "Agregar un celular" else "¡Celular agregado!") },
+            title = { Text(if (added.isEmpty()) tr("Agregar un celular", "Add a phone", "Handy hinzufügen") else tr("¡Celular agregado!", "Phone added!", "Handy hinzugefügt!")) },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     if (added.isNotEmpty()) {
-                        added.forEach { Text("✓ ${it.label} ya está guardado en el dongle.", fontWeight = FontWeight.Bold, color = Active) }
-                        Text("Ya puedes cambiar a él desde la lista o desde la pantalla del carro.")
+                        added.forEach { Text(tr("✓ ${it.label} ya está guardado en el dongle.", "✓ ${it.label} is now saved on the dongle.", "✓ ${it.label} ist jetzt im Dongle gespeichert."), fontWeight = FontWeight.Bold, color = Active) }
+                        Text(tr("Ya puedes cambiar a él desde la lista o desde la pantalla del carro.", "You can now switch to it from the list or from the car screen.", "Du kannst jetzt über die Liste oder das Auto-Display dorthin wechseln."))
                     } else {
-                        Text("El dongle solo conecta a un celular a la vez, así que primero hay que dejarlo libre.")
-                        Text("1. En el celular que ya está conectado, pulsa «Liberar dongle».", style = MaterialTheme.typography.bodyMedium)
-                        OutlinedButton(onClick = { act("Dongle liberado · reiniciando") { client.restart() } }, Modifier.fillMaxWidth()) { Text("Liberar dongle (reinicia)") }
-                        Text("2. En el celular nuevo: instala Switch Phone y empareja el Bluetooth con \"$btName\".", style = MaterialTheme.typography.bodyMedium)
+                        Text(tr("El dongle solo conecta a un celular a la vez, así que primero hay que dejarlo libre.", "The dongle connects to only one phone at a time, so it has to be freed first.", "Der Dongle verbindet sich nur mit einem Handy gleichzeitig, deshalb muss er zuerst freigegeben werden."))
+                        Text(tr("1. En el celular que ya está conectado, pulsa «Liberar dongle».", "1. On the phone that is already connected, tap “Release dongle”.", "1. Tippe auf dem bereits verbundenen Handy auf „Dongle freigeben“."), style = MaterialTheme.typography.bodyMedium)
+                        OutlinedButton(onClick = { act(tr("Dongle liberado · reiniciando", "Dongle released · restarting", "Dongle freigegeben · startet neu")) { client.restart() } }, Modifier.fillMaxWidth()) { Text(tr("Liberar dongle (reinicia)", "Release dongle (restarts)", "Dongle freigeben (Neustart)")) }
+                        Text(tr("2. En el celular nuevo: instala Switch Phone y empareja el Bluetooth con \"$btName\".", "2. On the new phone: install Switch Phone and pair Bluetooth with \"$btName\".", "2. Auf dem neuen Handy: Switch Phone installieren und Bluetooth mit \"$btName\" koppeln."), style = MaterialTheme.typography.bodyMedium)
                         OutlinedButton(onClick = {
                             ctx.startActivity(android.content.Intent(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
-                        }, Modifier.fillMaxWidth()) { Text("Abrir Bluetooth (en el celular nuevo)") }
-                        Text("3. En el celular nuevo abre Android Auto y elige conectar un carro nuevo. Se conectará por WiFi al dongle.", style = MaterialTheme.typography.bodyMedium)
-                        Text("Esta pantalla detecta cuando el celular nuevo aparece en el dongle (se actualiza sola).", style = MaterialTheme.typography.bodySmall,
+                        }, Modifier.fillMaxWidth()) { Text(tr("Abrir Bluetooth (en el celular nuevo)", "Open Bluetooth (on the new phone)", "Bluetooth öffnen (auf dem neuen Handy)")) }
+                        Text(tr("3. En el celular nuevo abre Android Auto y elige conectar un carro nuevo. Se conectará por WiFi al dongle.", "3. On the new phone open Android Auto and choose to connect a new car. It will connect to the dongle via WiFi.", "3. Öffne auf dem neuen Handy Android Auto und wähle, ein neues Auto zu verbinden. Es verbindet sich per WLAN mit dem Dongle."), style = MaterialTheme.typography.bodyMedium)
+                        Text(tr("Esta pantalla detecta cuando el celular nuevo aparece en el dongle (se actualiza sola).", "This screen detects when the new phone shows up on the dongle (it updates itself).", "Dieser Bildschirm erkennt, wann das neue Handy im Dongle erscheint (aktualisiert sich selbst)."), style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = { addOpen = false }) { Text(if (added.isEmpty()) "Cerrar" else "Listo") } },
+            confirmButton = { TextButton(onClick = { addOpen = false }) { Text(if (added.isEmpty()) tr("Cerrar", "Close", "Schließen") else tr("Listo", "Done", "Fertig")) } },
         )
     }
     editName?.let { f ->
@@ -361,51 +361,51 @@ fun DongleApp() {
                     OutlinedTextField(
                         value = text, onValueChange = { text = it }, singleLine = true,
                         isError = text.isNotEmpty() && !NAME_RULE.matches(text),
-                        supportingText = { Text("Letras, números, _ y - · hasta 31 caracteres · sin espacios") },
+                        supportingText = { Text(tr("Letras, números, _ y - · hasta 31 caracteres · sin espacios", "Letters, numbers, _ and - · up to 31 characters · no spaces", "Buchstaben, Zahlen, _ und - · bis 31 Zeichen · keine Leerzeichen")) },
                     )
-                    Text("Reinicia el dongle para aplicarlo. Si cambias el Bluetooth o el WiFi, los celulares pueden pedir volver a emparejar.",
+                    Text(tr("Reinicia el dongle para aplicarlo. Si cambias el Bluetooth o el WiFi, los celulares pueden pedir volver a emparejar.", "Restart the dongle to apply. If you change Bluetooth or WiFi, phones may ask to pair again.", "Dongle neu starten zum Übernehmen. Wenn du Bluetooth oder WLAN änderst, müssen Handys eventuell neu koppeln."),
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             },
-            confirmButton = { TextButton(enabled = valid, onClick = { val v = text; editName = null; act("${f.title}: $v · reinicia el dongle") { client.set(f.item, v) } }) { Text("Guardar") } },
-            dismissButton = { TextButton(onClick = { editName = null }) { Text("Cancelar") } },
+            confirmButton = { TextButton(enabled = valid, onClick = { val v = text; editName = null; act(tr("${f.title}: $v · reinicia el dongle", "${f.title}: $v · restart the dongle", "${f.title}: $v · Dongle neu starten")) { client.set(f.item, v) } }) { Text(tr("Guardar", "Save", "Speichern")) } },
+            dismissButton = { TextButton(onClick = { editName = null }) { Text(tr("Cancelar", "Cancel", "Abbrechen")) } },
         )
     }
     renaming?.let { d ->
         AlertDialog(
             onDismissRequest = { renaming = null },
-            title = { Text("Nombre del celular") },
+            title = { Text(tr("Nombre del celular", "Phone name", "Handyname")) },
             text = { OutlinedTextField(value = renameText, onValueChange = { renameText = it }, singleLine = true) },
-            confirmButton = { TextButton(onClick = { Prefs.setAlias(ctx, d.id, renameText); renaming = null; refresh() }) { Text("Guardar") } },
-            dismissButton = { TextButton(onClick = { renaming = null }) { Text("Cancelar") } },
+            confirmButton = { TextButton(onClick = { Prefs.setAlias(ctx, d.id, renameText); renaming = null; refresh() }) { Text(tr("Guardar", "Save", "Speichern")) } },
+            dismissButton = { TextButton(onClick = { renaming = null }) { Text(tr("Cancelar", "Cancel", "Abbrechen")) } },
         )
     }
     confirmSwitch?.let { d ->
         val cur = state?.devices?.firstOrNull { state?.isConnected(it) == true }
         AlertDialog(
             onDismissRequest = { confirmSwitch = null },
-            title = { Text("Cambiar a ${d.label}") },
-            text = { Text(if (cur != null) "Se desconecta ${cur.label} y Android Auto pasa a ${d.label}. Tarda unos 30 segundos." else "Android Auto pasa a ${d.label}.") },
-            confirmButton = { TextButton(onClick = { confirmSwitch = null; act("Cambiando a ${d.label}…") { client.switchTo(d, cur, aggressive) } }) { Text("Cambiar") } },
-            dismissButton = { TextButton(onClick = { confirmSwitch = null }) { Text("Cancelar") } },
+            title = { Text(tr("Cambiar a ${d.label}", "Switch to ${d.label}", "Zu ${d.label} wechseln")) },
+            text = { Text(if (cur != null) tr("Se desconecta ${cur.label} y Android Auto pasa a ${d.label}. Tarda unos 30 segundos.", "${cur.label} is disconnected and Android Auto switches to ${d.label}. Takes about 30 seconds.", "${cur.label} wird getrennt und Android Auto wechselt zu ${d.label}. Dauert etwa 30 Sekunden.") else "Android Auto pasa a ${d.label}.") },
+            confirmButton = { TextButton(onClick = { confirmSwitch = null; act(tr("Cambiando a ${d.label}…", "Switching to ${d.label}…", "Wechsle zu ${d.label}…")) { client.switchTo(d, cur, aggressive) } }) { Text(tr("Cambiar", "Switch", "Wechseln")) } },
+            dismissButton = { TextButton(onClick = { confirmSwitch = null }) { Text(tr("Cancelar", "Cancel", "Abbrechen")) } },
         )
     }
     confirmForget?.let { d ->
         AlertDialog(
             onDismissRequest = { confirmForget = null },
-            title = { Text("Olvidar ${d.label}") },
-            text = { Text("El dongle borra este celular. Habrá que volver a emparejarlo.") },
-            confirmButton = { TextButton(onClick = { confirmForget = null; act("${d.label} olvidado") { client.forget(d.id) } }) { Text("Olvidar", color = Color(0xFFE5484D)) } },
-            dismissButton = { TextButton(onClick = { confirmForget = null }) { Text("Cancelar") } },
+            title = { Text(tr("Olvidar ${d.label}", "Forget ${d.label}", "${d.label} vergessen")) },
+            text = { Text(tr("El dongle borra este celular. Habrá que volver a emparejarlo.", "The dongle deletes this phone. It will have to be paired again.", "Der Dongle löscht dieses Handy. Es muss erneut gekoppelt werden.")) },
+            confirmButton = { TextButton(onClick = { confirmForget = null; act(tr("${d.label} olvidado", "${d.label} forgotten", "${d.label} vergessen")) { client.forget(d.id) } }) { Text(tr("Olvidar", "Forget", "Vergessen"), color = Color(0xFFE5484D)) } },
+            dismissButton = { TextButton(onClick = { confirmForget = null }) { Text(tr("Cancelar", "Cancel", "Abbrechen")) } },
         )
     }
     if (confirmRestart) {
         AlertDialog(
             onDismissRequest = { confirmRestart = false },
-            title = { Text("Reiniciar dongle") },
-            text = { Text("Se corta Android Auto unos segundos y vuelve a buscar un celular.") },
-            confirmButton = { TextButton(onClick = { confirmRestart = false; act("Reiniciando…") { client.restart() } }) { Text("Reiniciar") } },
-            dismissButton = { TextButton(onClick = { confirmRestart = false }) { Text("Cancelar") } },
+            title = { Text(tr("Reiniciar dongle", "Restart dongle", "Dongle neu starten")) },
+            text = { Text(tr("Se corta Android Auto unos segundos y vuelve a buscar un celular.", "Android Auto drops for a few seconds and looks for a phone again.", "Android Auto bricht kurz ab und sucht erneut ein Handy.")) },
+            confirmButton = { TextButton(onClick = { confirmRestart = false; act(tr("Reiniciando…", "Restarting…", "Starte neu…")) { client.restart() } }) { Text(tr("Reiniciar", "Restart", "Neu starten")) } },
+            dismissButton = { TextButton(onClick = { confirmRestart = false }) { Text(tr("Cancelar", "Cancel", "Abbrechen")) } },
         )
     }
 }
@@ -418,12 +418,12 @@ private fun DongleCard(s: DongleState) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(10.dp).clip(CircleShape).background(Color(0xFF8CFFB9)))
                 Spacer(Modifier.size(8.dp))
-                Text("Dongle conectado", color = Color.White.copy(alpha = .9f), style = MaterialTheme.typography.labelLarge)
+                Text(tr("Dongle conectado", "Dongle connected", "Dongle verbunden"), color = Color.White.copy(alpha = .9f), style = MaterialTheme.typography.labelLarge)
             }
             // Title: the name the owner gave the dongle; then the car it reports; then what the hardware is.
-            Text(s.boxName.ifBlank { "Mi dongle" }, color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Bold)
+            Text(s.boxName.ifBlank { tr("Mi dongle", "My dongle", "Mein Dongle") }, color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Bold)
             val car = listOf(s.carInfo.brand, s.carInfo.model, s.carInfo.year.takeIf { it > 0 }?.toString()).filterNotNull().filter { it.isNotBlank() }.joinToString(" ")
-            Text(if (car.isBlank()) "Carro sin configurar (Herramientas → Datos del carro)" else car,
+            Text(if (car.isBlank()) tr("Carro sin configurar (Herramientas → Datos del carro)", "Car not set up (Tools → Car data)", "Auto nicht eingerichtet (Werkzeuge → Fahrzeugdaten)") else car,
                 color = Color.White.copy(alpha = .95f), style = MaterialTheme.typography.titleSmall)
             Text("Carlinkit 5.0 · ${s.product.removeSuffix("_AUTOKIT")}", color = Color.White.copy(alpha = .75f), style = MaterialTheme.typography.bodySmall)
             Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -451,10 +451,10 @@ fun OfflineCard(loading: Boolean, error: String?) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Filled.WifiOff, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.size(10.dp))
-                Text(if (loading) "Buscando el dongle…" else "Sin conexión con el dongle", fontWeight = FontWeight.Bold, fontSize = 18.sp)
+                Text(if (loading) tr("Buscando el dongle…", "Looking for the dongle…", "Suche den Dongle…") else tr("Sin conexión con el dongle", "No connection to the dongle", "Keine Verbindung zum Dongle"), fontWeight = FontWeight.Bold, fontSize = 18.sp)
             }
             if (!loading) {
-                Text("Conecta este celular al WiFi del dongle (AutoKit_xx) para ver y cambiar los ajustes. En el carro funciona sin hacer nada.",
+                Text(tr("Conecta este celular al WiFi del dongle (AutoKit_xx) para ver y cambiar los ajustes. En el carro funciona sin hacer nada.", "Connect this phone to the dongle's WiFi (AutoKit_xx) to view and change settings. In the car it works without doing anything.", "Verbinde dieses Handy mit dem WLAN des Dongles (AutoKit_xx), um Einstellungen zu sehen und zu ändern. Im Auto funktioniert es von selbst."),
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (!error.isNullOrBlank()) Text(error, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
@@ -494,14 +494,14 @@ private fun PhoneCard(d: Device, status: PhoneStatus, onSwitch: () -> Unit, onRe
                 FilledTonalButton(onClick = onSwitch, contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 14.dp)) {
                     Icon(Icons.Filled.SwapHoriz, null, Modifier.size(18.dp))
                     Spacer(Modifier.size(6.dp))
-                    Text("Cambiar")
+                    Text(tr("Cambiar", "Switch", "Wechseln"))
                 }
             }
             Box {
-                IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, "Más", tint = MaterialTheme.colorScheme.onSurfaceVariant) }
+                IconButton(onClick = { menu = true }) { Icon(Icons.Filled.MoreVert, tr("Más", "More", "Mehr"), tint = MaterialTheme.colorScheme.onSurfaceVariant) }
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                    DropdownMenuItem(text = { Text("Renombrar") }, leadingIcon = { Icon(Icons.Filled.Edit, null) }, onClick = { menu = false; onRename() })
-                    DropdownMenuItem(text = { Text("Olvidar", color = Color(0xFFE5484D)) }, leadingIcon = { Icon(Icons.Filled.Delete, null, tint = Color(0xFFE5484D)) }, onClick = { menu = false; onForget() })
+                    DropdownMenuItem(text = { Text(tr("Renombrar", "Rename", "Umbenennen")) }, leadingIcon = { Icon(Icons.Filled.Edit, null) }, onClick = { menu = false; onRename() })
+                    DropdownMenuItem(text = { Text(tr("Olvidar", "Forget", "Vergessen"), color = Color(0xFFE5484D)) }, leadingIcon = { Icon(Icons.Filled.Delete, null, tint = Color(0xFFE5484D)) }, onClick = { menu = false; onForget() })
                 }
             }
         }
@@ -555,7 +555,7 @@ fun NameRow(icon: ImageVector, label: String, value: String, onEdit: () -> Unit)
             Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(value.ifBlank { "—" }, fontWeight = FontWeight.SemiBold)
         }
-        Icon(Icons.Filled.Edit, "Editar", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
+        Icon(Icons.Filled.Edit, tr("Editar", "Edit", "Bearbeiten"), tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
     }
 }
 
@@ -584,15 +584,15 @@ private fun SimplePhoneRow(name: String, status: PhoneStatus) {
 private fun SwitchProgressCard() {
     SoftCard {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(if (SwitchProgress.incoming) "Conectando este celular al carro" else "Cediendo el carro a ${SwitchProgress.target}",
+            Text(if (SwitchProgress.incoming) tr("Conectando este celular al carro", "Connecting this phone to the car", "Dieses Handy wird mit dem Auto verbunden") else tr("Cediendo el carro a ${SwitchProgress.target}", "Handing the car over to ${SwitchProgress.target}", "Auto wird an ${SwitchProgress.target} abgegeben"),
                 fontWeight = FontWeight.Bold, fontSize = 17.sp)
             androidx.compose.material3.LinearProgressIndicator(progress = { SwitchProgress.fraction() }, modifier = Modifier.fillMaxWidth())
             Text(
-                if (SwitchProgress.late()) "Tarda más de lo normal: revisa que el Bluetooth esté encendido y Android Auto en automático."
+                if (SwitchProgress.late()) tr("Tarda más de lo normal: revisa que el Bluetooth esté encendido y Android Auto en automático.", "Taking longer than usual: check that Bluetooth is on and Android Auto is set to automatic.", "Dauert länger als üblich: Prüfe, ob Bluetooth an ist und Android Auto auf automatisch steht.")
                 else "${SwitchProgress.phase()}  ·  ~${SwitchProgress.remainingSec()} s",
                 style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            Text("El dongle se reinicia para soltar al celular actual; tarda unos 30 segundos.", style = MaterialTheme.typography.bodySmall,
+            Text(tr("El dongle se reinicia para soltar al celular actual; tarda unos 30 segundos.", "The dongle restarts to release the current phone; takes about 30 seconds.", "Der Dongle startet neu, um das aktuelle Handy freizugeben; dauert etwa 30 Sekunden."), style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }

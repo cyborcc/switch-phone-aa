@@ -58,36 +58,36 @@ fun ToolsTab(c: Ctl) {
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item { ScreenTitle("Herramientas", "Logo, datos del carro, logs y mantenimiento", c.refresh) }
+        item { ScreenTitle(tr("Herramientas", "Tools", "Werkzeuge"), tr("Logo, datos del carro, logs y mantenimiento", "Logo, car data, logs and maintenance", "Logo, Fahrzeugdaten, Logs und Wartung"), c.refresh) }
         if (s == null) {
-            item { OfflineCard(loading = false, error = "Conecta el celular al WiFi del dongle (AutoKit_xx).") }
+            item { OfflineCard(loading = false, error = tr("Conecta el celular al WiFi del dongle (AutoKit_xx).", "Connect the phone to the dongle's WiFi (AutoKit_xx).", "Verbinde das Handy mit dem WLAN des Dongles (AutoKit_xx).")) }
             return@LazyColumn
         }
 
-        item { SectionTitle("Logo del carro") }
+        item { SectionTitle(tr("Logo del carro", "Car logo", "Auto-Logo")) }
         item { LogoCard(c) }
 
-        item { SectionTitle("Datos del carro") }
+        item { SectionTitle(tr("Datos del carro", "Car data", "Fahrzeugdaten")) }
         item { CarInfoCard(c, s.carInfo) }
 
-        item { SectionTitle("Logs para soporte") }
+        item { SectionTitle(tr("Logs para soporte", "Logs for support", "Logs für den Support")) }
         item {
             SoftCard {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Descarga el registro del dongle y compártelo (correo, WhatsApp, GitHub).",
+                    Text(tr("Descarga el registro del dongle y compártelo (correo, WhatsApp, GitHub).", "Download the dongle log and share it (email, WhatsApp, GitHub).", "Lade das Dongle-Log herunter und teile es (E-Mail, WhatsApp, GitHub)."),
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    LogButton(c, scope, "Log del dongle", "logFile")
-                    LogButton(c, scope, "Log de la aplicación del dongle", "appLogFile")
-                    LogButton(c, scope, "Log del SDK", "sdkLogFile")
+                    LogButton(c, scope, tr("Log del dongle", "Dongle log", "Dongle-Log"), "logFile")
+                    LogButton(c, scope, tr("Log de la aplicación del dongle", "Dongle app log", "Log der Dongle-App"), "appLogFile")
+                    LogButton(c, scope, tr("Log del SDK", "SDK log", "SDK-Log"), "sdkLogFile")
                 }
             }
         }
 
-        item { SectionTitle("Registro del carro") }
+        item { SectionTitle(tr("Registro del carro", "Car log", "Auto-Log")) }
         item {
             SoftCard {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Guarda lo que hace Android Auto con esta app (si el carro la enlazó, tamaño de pantalla, toques). Úsalo después de conectar al carro si Switch Phone no aparece.",
+                    Text(tr("Guarda lo que hace Android Auto con esta app (si el carro la enlazó, tamaño de pantalla, toques). Úsalo después de conectar al carro si Switch Phone no aparece.", "Saves what Android Auto does with this app (whether the car bound it, screen size, taps). Use it after connecting to the car if Switch Phone doesn't show up.", "Speichert, was Android Auto mit dieser App macht (ob das Auto sie eingebunden hat, Bildschirmgröße, Eingaben). Nutze es nach dem Verbinden mit dem Auto, falls Switch Phone nicht erscheint."),
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     OutlinedButton(onClick = {
                         val txt = CarLog.read(c.ctx).ifBlank { "Sin eventos: Android Auto todavía no ha usado esta app." }
@@ -95,22 +95,22 @@ fun ToolsTab(c: Ctl) {
                         val uri = FileProvider.getUriForFile(c.ctx, "${c.ctx.packageName}.files", f)
                         c.ctx.startActivity(Intent.createChooser(
                             Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION),
-                            "Registro del carro").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                    }, Modifier.fillMaxWidth()) { Text("Compartir registro del carro") }
-                    TextButton(onClick = { CarLog.clear(c.ctx); c.toast("Registro borrado") }) { Text("Borrar registro") }
-                    Text("Con el celular conectado a Android Auto, simula que otro celular pide el carro para ver el aviso con Aceptar / Rechazar sobre el mapa y la música. No cambia nada en el dongle.",
+                            tr("Registro del carro", "Car log", "Auto-Log")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                    }, Modifier.fillMaxWidth()) { Text(tr("Compartir registro del carro", "Share car log", "Auto-Log teilen")) }
+                    TextButton(onClick = { CarLog.clear(c.ctx); c.toast(tr("Registro borrado", "Log cleared", "Log gelöscht")) }) { Text(tr("Borrar registro", "Clear log", "Log löschen")) }
+                    Text(tr("Con el celular conectado a Android Auto, simula que otro celular pide el carro para ver el aviso con Aceptar / Rechazar sobre el mapa y la música. No cambia nada en el dongle.", "With the phone connected to Android Auto, simulates another phone requesting the car so you can see the Accept / Decline prompt over the map and music. Changes nothing on the dongle.", "Simuliert bei mit Android Auto verbundenem Handy, dass ein anderes Handy das Auto anfordert, damit du die Abfrage Annehmen / Ablehnen über Karte und Musik siehst. Am Dongle ändert sich nichts."),
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    OutlinedButton(onClick = { PresenceService.testRequest(c.ctx); c.toast("Aviso de prueba enviado") }, Modifier.fillMaxWidth()) { Text("Probar aviso de solicitud en el carro") }
+                    OutlinedButton(onClick = { PresenceService.testRequest(c.ctx); c.toast(tr("Aviso de prueba enviado", "Test prompt sent", "Testabfrage gesendet")) }, Modifier.fillMaxWidth()) { Text(tr("Probar aviso de solicitud en el carro", "Test the request prompt in the car", "Anfrage-Abfrage im Auto testen")) }
                 }
             }
         }
 
-        item { SectionTitle("Firmware") }
+        item { SectionTitle(tr("Firmware", "Firmware", "Firmware")) }
         item {
             SoftCard {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Text(s.product, fontWeight = FontWeight.Bold)
-                    Text("Versión ${s.version}", style = MaterialTheme.typography.bodyMedium)
+                    Text(tr("Versión ${s.version}", "Version ${s.version}", "Version ${s.version}"), style = MaterialTheme.typography.bodyMedium)
                     if (s.hardware.isNotBlank()) Text("Hardware ${s.hardware}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     s.modules.forEach { (k, v) ->
                         Row(Modifier.fillMaxWidth()) {
@@ -119,8 +119,7 @@ fun ToolsTab(c: Ctl) {
                         }
                     }
                     Text(
-                        "Actualizar el firmware no está en esta app: una imagen incorrecta puede dejar el dongle inservible. " +
-                            "Hazlo con la app oficial del dongle.",
+                        tr("Actualizar el firmware no está en esta app: una imagen incorrecta puede dejar el dongle inservible. Hazlo con la app oficial del dongle.", "Firmware updates are not part of this app: a wrong image can brick the dongle. Use the dongle's official app.", "Firmware-Updates sind nicht Teil dieser App: Ein falsches Image kann den Dongle unbrauchbar machen. Nutze dafür die offizielle Dongle-App."),
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(top = 6.dp),
                     )
@@ -128,17 +127,17 @@ fun ToolsTab(c: Ctl) {
             }
         }
 
-        item { SectionTitle("Zona de peligro") }
+        item { SectionTitle(tr("Zona de peligro", "Danger zone", "Gefahrenbereich")) }
         item {
             SoftCard {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Reiniciar el dongle suelta al celular actual; restaurar borra los ajustes.",
+                    Text(tr("Reiniciar el dongle suelta al celular actual; restaurar borra los ajustes.", "Restarting the dongle releases the current phone; restoring erases the settings.", "Ein Neustart gibt das aktuelle Handy frei; Wiederherstellen löscht die Einstellungen."),
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    OutlinedButton(onClick = { c.requestRestart() }, Modifier.fillMaxWidth()) { Text("Reiniciar dongle") }
+                    OutlinedButton(onClick = { c.requestRestart() }, Modifier.fillMaxWidth()) { Text(tr("Reiniciar dongle", "Restart dongle", "Dongle neu starten")) }
                     OutlinedButton(onClick = { confirmReset = "resetApp" }, Modifier.fillMaxWidth(),
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = RED)) { Text("Restablecer la app del dongle") }
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = RED)) { Text(tr("Restablecer la app del dongle", "Reset the dongle app", "Dongle-App zurücksetzen")) }
                     OutlinedButton(onClick = { confirmReset = "reset" }, Modifier.fillMaxWidth(),
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = RED)) { Text("Restaurar ajustes de fábrica") }
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = RED)) { Text(tr("Restaurar ajustes de fábrica", "Restore factory settings", "Werkseinstellungen wiederherstellen")) }
                 }
             }
         }
@@ -148,21 +147,20 @@ fun ToolsTab(c: Ctl) {
         var typed by remember(kind) { mutableStateOf("") }
         AlertDialog(
             onDismissRequest = { confirmReset = null },
-            title = { Text(if (kind == "reset") "Restaurar de fábrica" else "Restablecer la app") },
+            title = { Text(if (kind == "reset") tr("Restaurar de fábrica", "Factory reset", "Werkseinstellungen") else tr("Restablecer la app", "Reset the app", "App zurücksetzen")) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Se pierden los ajustes y los celulares guardados en el dongle; habrá que volver a emparejar. " +
-                        "Escribe RESTAURAR para confirmar.")
+                    Text(tr("Se pierden los ajustes y los celulares guardados en el dongle; habrá que volver a emparejar. Escribe RESTAURAR para confirmar.", "Settings and the phones saved on the dongle are lost; you will have to pair again. Type RESTORE to confirm.", "Einstellungen und im Dongle gespeicherte Handys gehen verloren; du musst neu koppeln. Tippe WIEDERHERSTELLEN zur Bestätigung."))
                     OutlinedTextField(value = typed, onValueChange = { typed = it }, singleLine = true)
                 }
             },
             confirmButton = {
-                TextButton(enabled = typed.trim() == "RESTAURAR", onClick = {
+                TextButton(enabled = typed.trim().uppercase() in listOf("RESTAURAR", "RESTORE", "WIEDERHERSTELLEN"), onClick = {
                     confirmReset = null
-                    c.act("Dongle restaurado") { if (kind == "reset") c.client.factoryReset() else c.client.resetApp() }
-                }) { Text("Restaurar", color = RED) }
+                    c.act(tr("Dongle restaurado", "Dongle restored", "Dongle wiederhergestellt")) { if (kind == "reset") c.client.factoryReset() else c.client.resetApp() }
+                }) { Text(tr("Restaurar", "Restore", "Wiederherstellen"), color = RED) }
             },
-            dismissButton = { TextButton(onClick = { confirmReset = null }) { Text("Cancelar") } },
+            dismissButton = { TextButton(onClick = { confirmReset = null }) { Text(tr("Cancelar", "Cancel", "Abbrechen")) } },
         )
     }
 }
@@ -187,27 +185,27 @@ private fun LogoCard(c: Ctl) {
                 preview = scaled
                 px -= 20
             } while (bytes.size > 100 * 1024 && px >= 80)
-            if (bytes.size > 100 * 1024) error("La imagen pesa más de 100 KB incluso reducida")
+            if (bytes.size > 100 * 1024) error(tr("La imagen pesa más de 100 KB incluso reducida", "The image is larger than 100 KB even after shrinking", "Das Bild ist selbst verkleinert größer als 100 KB"))
             png = bytes
             error = null
-        }.onFailure { preview = null; png = null; error = it.message ?: "No pude leer la imagen" }
+        }.onFailure { preview = null; png = null; error = it.message ?: tr("No pude leer la imagen", "Could not read the image", "Bild konnte nicht gelesen werden") }
     }
     SoftCard {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text("Imagen que el dongle muestra al conectar. Cuadrada, se ajusta a 180×180 PNG (máx. 100 KB). Reinicia el dongle para verla.",
+            Text(tr("Imagen que el dongle muestra al conectar. Cuadrada, se ajusta a 180×180 PNG (máx. 100 KB). Reinicia el dongle para verla.", "Image the dongle shows when connecting. Square, scaled to 180×180 PNG (max. 100 KB). Restart the dongle to see it.", "Bild, das der Dongle beim Verbinden zeigt. Quadratisch, skaliert auf 180×180 PNG (max. 100 KB). Dongle neu starten, um es zu sehen."),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             preview?.let {
-                Image(it.asImageBitmap(), "Vista previa", Modifier.size(96.dp).clip(RoundedCornerShape(16.dp)))
+                Image(it.asImageBitmap(), tr("Vista previa", "Preview", "Vorschau"), Modifier.size(96.dp).clip(RoundedCornerShape(16.dp)))
             }
             if (error != null) Text(error!!, color = RED, style = MaterialTheme.typography.bodySmall)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = { pick.launch("image/*") }) { Text("Elegir imagen") }
+                OutlinedButton(onClick = { pick.launch("image/*") }) { Text(tr("Elegir imagen", "Choose image", "Bild wählen")) }
                 Button(enabled = png != null, onClick = {
                     val data = png ?: return@Button
-                    c.act("Logo subido · reinicia el dongle") { c.client.uploadLogo(data) }
-                }) { Text("Subir") }
+                    c.act(tr("Logo subido · reinicia el dongle", "Logo uploaded · restart the dongle", "Logo hochgeladen · Dongle neu starten")) { c.client.uploadLogo(data) }
+                }) { Text(tr("Subir", "Upload", "Hochladen")) }
             }
-            TextButton(onClick = { c.act("Logo restaurado") { c.client.resetLogo() } }) { Text("Volver al logo original") }
+            TextButton(onClick = { c.act(tr("Logo restaurado", "Logo restored", "Logo zurückgesetzt")) { c.client.resetLogo() } }) { Text(tr("Volver al logo original", "Back to the original logo", "Zurück zum Original-Logo")) }
         }
     }
 }
@@ -221,12 +219,12 @@ private fun CarInfoCard(c: Ctl, info: CarInfoData) {
         brand.toByteArray().size <= 31 && model.toByteArray().size <= 31
     SoftCard {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Marca, modelo y año que el dongle informa. Hasta 31 caracteres.",
+            Text(tr("Marca, modelo y año que el dongle informa. Hasta 31 caracteres.", "Brand, model and year the dongle reports. Up to 31 characters.", "Marke, Modell und Baujahr, die der Dongle meldet. Bis 31 Zeichen."),
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            OutlinedTextField(brand, { brand = it }, label = { Text("Marca") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-            OutlinedTextField(model, { model = it }, label = { Text("Modelo") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-            OutlinedTextField(year, { year = it.filter(Char::isDigit).take(4) }, label = { Text("Año") }, singleLine = true, modifier = Modifier.fillMaxWidth())
-            Button(enabled = ok, onClick = { c.act("Datos del carro guardados") { c.client.setCarInfo(brand.trim(), model.trim(), year.toInt()) } }) { Text("Guardar") }
+            OutlinedTextField(brand, { brand = it }, label = { Text(tr("Marca", "Brand", "Marke")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(model, { model = it }, label = { Text(tr("Modelo", "Model", "Modell")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            OutlinedTextField(year, { year = it.filter(Char::isDigit).take(4) }, label = { Text(tr("Año", "Year", "Baujahr")) }, singleLine = true, modifier = Modifier.fillMaxWidth())
+            Button(enabled = ok, onClick = { c.act(tr("Datos del carro guardados", "Car data saved", "Fahrzeugdaten gespeichert")) { c.client.setCarInfo(brand.trim(), model.trim(), year.toInt()) } }) { Text(tr("Guardar", "Save", "Speichern")) }
         }
     }
 }
@@ -246,7 +244,7 @@ private fun LogButton(c: Ctl, scope: kotlinx.coroutines.CoroutineScope, label: S
                 val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_STREAM, uri)
                     .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 c.ctx.startActivity(Intent.createChooser(send, label).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-            }.onFailure { c.toast("Error: ${it.message}") }
+            }.onFailure { c.toast(tr("Error: ${it.message}", "Error: ${it.message}", "Fehler: ${it.message}")) }
         }
     }, Modifier.fillMaxWidth()) { Text(label) }
 }

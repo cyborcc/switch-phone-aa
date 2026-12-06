@@ -56,11 +56,11 @@ fun SettingsTab(c: Ctl, aggressive: Boolean, onAggressive: (Boolean) -> Unit) {
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        item { ScreenTitle("Ajustes", "Solo aparece lo que tu firmware permite cambiar", c.refresh) }
-        item { SectionTitle("Este celular") }
+        item { ScreenTitle(tr("Ajustes", "Settings", "Einstellungen"), tr("Solo aparece lo que tu firmware permite cambiar", "Only what your firmware allows changing is shown", "Es wird nur angezeigt, was deine Firmware ändern lässt"), c.refresh) }
+        item { SectionTitle(tr("Este celular", "This phone", "Dieses Handy")) }
         item { ThisPhoneCard(c) }
         if (s == null) {
-            item { OfflineCard(loading = false, error = "Conecta el celular al WiFi del dongle (AutoKit_xx).") }
+            item { OfflineCard(loading = false, error = tr("Conecta el celular al WiFi del dongle (AutoKit_xx).", "Connect the phone to the dongle's WiFi (AutoKit_xx).", "Verbinde das Handy mit dem WLAN des Dongles (AutoKit_xx).")) }
             return@LazyColumn
         }
         val set = s.settings
@@ -68,7 +68,7 @@ fun SettingsTab(c: Ctl, aggressive: Boolean, onAggressive: (Boolean) -> Unit) {
 
         fun sw(k: String, title: String, sub: String): (@Composable () -> Unit)? =
             if (!has(k)) null else {
-                { SettingRow(title, sub, (set[k] ?: 0) == 1) { on -> c.act("$title: ${if (on) "sí" else "no"}") { c.client.set(k, if (on) 1 else 0) } } }
+                { SettingRow(title, sub, (set[k] ?: 0) == 1) { on -> c.act("$title: ${if (on) tr("sí", "yes", "ja") else tr("no", "no", "nein")}") { c.client.set(k, if (on) 1 else 0) } } }
             }
 
         fun slider(k: String, title: String, sub: String, min: Int, max: Int, step: Int, unit: String, zero: String? = null): (@Composable () -> Unit)? =
@@ -82,14 +82,14 @@ fun SettingsTab(c: Ctl, aggressive: Boolean, onAggressive: (Boolean) -> Unit) {
             }
 
         // ---- Names -------------------------------------------------------------------------------
-        item { SectionTitle("Nombres del dongle") }
+        item { SectionTitle(tr("Nombres del dongle", "Dongle names", "Dongle-Namen")) }
         item {
             SoftCard {
-                NameRow(Icons.Filled.Tune, "Dispositivo", s.boxName) { c.editName(NameField("boxName", "Nombre del dispositivo", s.boxName)) }
+                NameRow(Icons.Filled.Tune, tr("Dispositivo", "Device", "Gerät"), s.boxName) { c.editName(NameField("boxName", tr("Nombre del dispositivo", "Device name", "Gerätename"), s.boxName)) }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = .4f))
-                NameRow(Icons.Filled.Bluetooth, "Bluetooth", s.btName) { c.editName(NameField("btName", "Nombre Bluetooth", s.btName)) }
+                NameRow(Icons.Filled.Bluetooth, "Bluetooth", s.btName) { c.editName(NameField("btName", tr("Nombre Bluetooth", "Bluetooth name", "Bluetooth-Name"), s.btName)) }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = .4f))
-                NameRow(Icons.Filled.Wifi, "WiFi", s.wifiName) { c.editName(NameField("wifiName", "Nombre del WiFi", s.wifiName)) }
+                NameRow(Icons.Filled.Wifi, "WiFi", s.wifiName) { c.editName(NameField("wifiName", tr("Nombre del WiFi", "WiFi name", "WLAN-Name"), s.wifiName)) }
             }
         }
 
@@ -97,28 +97,28 @@ fun SettingsTab(c: Ctl, aggressive: Boolean, onAggressive: (Boolean) -> Unit) {
 
         // ---- Connection --------------------------------------------------------------------------
         val connection = listOfNotNull(
-            sw("autoConn", "Conectar automáticamente", "El dongle busca y conecta al celular por su cuenta"),
-            sw("fastConnect", "Modo de alta velocidad", "\"High speed Mode\" del dongle: acelera la conexión"),
-            choice("carLinkType", "Tipo de enlace (HULink)", "Cómo se presenta el dongle a la unidad principal del carro", listOf(30 to "Automático", 2 to "CarPlay", 4 to "Android Auto")),
-            choice("returnMode", "Al terminar la conexión", "A qué pantalla vuelve el carro", listOf(0 to "Carro original", 1 to "Dongle")),
-            slider("startDelay", "Retardo de arranque", "Espera antes de iniciar la conexión", 0, 120, 5, " s", "sin retardo"),
-            sw("bgMode", "Segundo plano", "No muestra la pantalla de conexión del dongle; actívalo si el carro se ve borroso tras conectar el celular"),
-            sw("syncMode", "Sincronizar tablero", "Para tableros de algunos carros antiguos; normalmente no hace falta"),
-            sw("autoUpdate", "Actualización automática", "El dongle puede cambiar de versión solo"),
+            sw("autoConn", tr("Conectar automáticamente", "Connect automatically", "Automatisch verbinden"), tr("El dongle busca y conecta al celular por su cuenta", "The dongle searches for and connects to the phone on its own", "Der Dongle sucht und verbindet das Handy selbstständig")),
+            sw("fastConnect", tr("Modo de alta velocidad", "High-speed mode", "Hochgeschwindigkeitsmodus"), "\"High speed Mode\" del dongle: acelera la conexión"),
+            choice("carLinkType", tr("Tipo de enlace (HULink)", "Link type (HULink)", "Verbindungstyp (HULink)"), tr("Cómo se presenta el dongle a la unidad principal del carro", "How the dongle presents itself to the car's head unit", "Wie sich der Dongle dem Autoradio gegenüber ausgibt"), listOf(30 to tr("Automático", "Automatic", "Automatisch"), 2 to "CarPlay", 4 to "Android Auto")),
+            choice("returnMode", tr("Al terminar la conexión", "When the connection ends", "Wenn die Verbindung endet"), tr("A qué pantalla vuelve el carro", "Which screen the car returns to", "Zu welchem Bildschirm das Auto zurückkehrt"), listOf(0 to tr("Carro original", "Original car system", "Original-Fahrzeugsystem"), 1 to "Dongle")),
+            slider("startDelay", tr("Retardo de arranque", "Startup delay", "Startverzögerung"), tr("Espera antes de iniciar la conexión", "Wait before starting the connection", "Wartezeit vor Verbindungsaufbau"), 0, 120, 5, " s", tr("sin retardo", "no delay", "keine Verzögerung")),
+            sw("bgMode", tr("Segundo plano", "Background mode", "Hintergrundmodus"), tr("No muestra la pantalla de conexión del dongle; actívalo si el carro se ve borroso tras conectar el celular", "Hides the dongle's connection screen; turn it on if the car display looks blurry after connecting the phone", "Blendet den Verbindungsbildschirm des Dongles aus; einschalten, wenn das Auto-Display nach dem Verbinden unscharf wirkt")),
+            sw("syncMode", tr("Sincronizar tablero", "Sync dashboard", "Armaturenbrett synchronisieren"), tr("Para tableros de algunos carros antiguos; normalmente no hace falta", "For the dashboards of some older cars; normally not needed", "Für Armaturenbretter mancher älterer Autos; normalerweise nicht nötig")),
+            sw("autoUpdate", tr("Actualización automática", "Automatic update", "Automatische Aktualisierung"), tr("El dongle puede cambiar de versión solo", "The dongle may change firmware version on its own", "Der Dongle kann die Version selbstständig wechseln")),
         )
-        if (connection.isNotEmpty()) { item { SectionTitle("Conexión") }; item { Group(connection) } }
+        if (connection.isNotEmpty()) { item { SectionTitle(tr("Conexión", "Connection", "Verbindung")) }; item { Group(connection) } }
 
         // ---- Audio -------------------------------------------------------------------------------
         val audio = listOfNotNull(
-            slider("mediaDelay", "Retardo del audio multimedia", "Por defecto 1000 ms. Más retardo = menos cortes; menos retardo = música más sincronizada con la imagen. Solo cámbialo si hay problemas", 300, 2000, 100, " ms"),
-            choice("CallQuality", "Calidad de llamada", "", listOf(0 to "Normal", 1 to "Clara", 2 to "HD")),
-            choice("NaviAudio", "Canal de navegación", "Por dónde suena la voz de navegación", listOf(0 to "Navegación", 1 to "Voz", 2 to "Multimedia")),
-            slider("naviVolume", "Volumen de navegación en llamada", "", 0, 100, 5, "%"),
-            sw("btCall", "Llamadas por Bluetooth", ""),
-            slider("echoDelay", "Retardo de eco", "Ajuste del micrófono en llamadas", 20, 2000, 20, " ms"),
-            sw("autoPlay", "Reproducir al conectar", "Según el dongle, solo aplica a HiCar (Huawei)"),
+            slider("mediaDelay", tr("Retardo del audio multimedia", "Media audio delay", "Verzögerung Medienaudio"), tr("Por defecto 1000 ms. Más retardo = menos cortes; menos retardo = música más sincronizada con la imagen. Solo cámbialo si hay problemas", "Default 1000 ms. More delay = fewer dropouts; less delay = music better synced with the picture. Only change it if there are problems", "Standard 1000 ms. Mehr Verzögerung = weniger Aussetzer; weniger = Musik besser synchron zum Bild. Nur bei Problemen ändern"), 300, 2000, 100, " ms"),
+            choice("CallQuality", "Calidad de llamada", "", listOf(0 to tr("Normal", "Normal", "Normal"), 1 to "Clara", 2 to "HD")),
+            choice("NaviAudio", tr("Canal de navegación", "Navigation channel", "Navigationskanal"), tr("Por dónde suena la voz de navegación", "Where the navigation voice plays", "Worüber die Navigationsansage ausgegeben wird"), listOf(0 to tr("Navegación", "Navigation", "Navigation"), 1 to tr("Voz", "Voice", "Sprache"), 2 to tr("Multimedia", "Media", "Medien"))),
+            slider("naviVolume", tr("Volumen de navegación en llamada", "Navigation volume during calls", "Navigationslautstärke bei Anrufen"), "", 0, 100, 5, "%"),
+            sw("btCall", tr("Llamadas por Bluetooth", "Calls over Bluetooth", "Anrufe über Bluetooth"), ""),
+            slider("echoDelay", tr("Retardo de eco", "Echo delay", "Echo-Verzögerung"), tr("Ajuste del micrófono en llamadas", "Microphone adjustment during calls", "Mikrofonanpassung bei Anrufen"), 20, 2000, 20, " ms"),
+            sw("autoPlay", tr("Reproducir al conectar", "Play on connect", "Bei Verbindung abspielen"), tr("Según el dongle, solo aplica a HiCar (Huawei)", "According to the dongle, only applies to HiCar (Huawei)", "Laut Dongle nur für HiCar (Huawei)")),
         )
-        if (audio.isNotEmpty()) { item { SectionTitle("Audio y llamadas") }; item { Group(audio) } }
+        if (audio.isNotEmpty()) { item { SectionTitle(tr("Audio y llamadas", "Audio and calls", "Audio und Anrufe")) }; item { Group(audio) } }
 
         // ---- Video -------------------------------------------------------------------------------
         if (has("resolutionWidth") && has("resolutionHeight")) {
@@ -126,14 +126,14 @@ fun SettingsTab(c: Ctl, aggressive: Boolean, onAggressive: (Boolean) -> Unit) {
             item {
                 SoftCard {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("Resolución", fontWeight = FontWeight.SemiBold)
-                        Text("Resolución de la imagen del celular. Si se ve mal o estirada, iguálala a la de la pantalla del carro; la mayoría de carros no necesita cambiarla. Reinicia el dongle.",
+                        Text(tr("Resolución", "Resolution", "Auflösung"), fontWeight = FontWeight.SemiBold)
+                        Text(tr("Resolución de la imagen del celular. Si se ve mal o estirada, iguálala a la de la pantalla del carro; la mayoría de carros no necesita cambiarla. Reinicia el dongle.", "Resolution of the phone image. If it looks wrong or stretched, match it to the car display; most cars don't need it changed. Restart the dongle.", "Auflösung des Handy-Bildes. Wirkt es falsch oder gestreckt, an das Auto-Display anpassen; die meisten Autos brauchen keine Änderung. Dongle neu starten."),
                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             val w = set["resolutionWidth"]; val h = set["resolutionHeight"]
                             RESOLUTIONS.forEach { (rw, rh) ->
                                 FilterChip(selected = w == rw && h == rh,
-                                    onClick = { c.act("Resolución ${rw}x$rh · reinicia el dongle") { c.client.set("resolutionWidth", rw); c.client.set("resolutionHeight", rh) } },
+                                    onClick = { c.act(tr("Resolución ${rw}x$rh · reinicia el dongle", "Resolution ${rw}x$rh · restart the dongle", "Auflösung ${rw}x$rh · Dongle neu starten")) { c.client.set("resolutionWidth", rw); c.client.set("resolutionHeight", rh) } },
                                     label = { Text("${rw}x$rh") })
                             }
                         }
@@ -142,29 +142,29 @@ fun SettingsTab(c: Ctl, aggressive: Boolean, onAggressive: (Boolean) -> Unit) {
             }
         }
         val video = listOfNotNull(
-            slider("bitRate", "Bitrate del video", "Menos = más fluido: si hay trabas o retraso, por debajo de 8 Mbps. Más = calidad más estable: por encima de 8 Mbps", 0, 20, 1, " Mbps", "automático"),
-            slider("fps", "Cuadros por segundo", "Si la pantalla se ve con mucho retraso, prueba con 20", 0, 60, 5, " fps", "automático"),
-            slider("ScreenDPI", "DPI de pantalla", "", 0, 480, 10, "", "predeterminado"),
-            choice("displaySize", "Estilo de pantalla (tamaño)", "", listOf(0 to "Predeterminado", 1 to "Pequeño", 2 to "Mediano", 3 to "Grande")),
-            choice("autoDisplay", "Pantalla automática", "", listOf(0 to "Normal", 1 to "Automática")),
-            choice("transMode", "Modo de transferencia", "", listOf(0 to "Normal", 1 to "Compatible")),
-            sw("gps", "GPS", "El GPS del carro se sincroniza con el celular"),
-            sw("mouseMode", "Modo cursor", "Muestra un cursor en carros con touchpad; tocar tres veces alterna deslizar y arrastrar"),
-            sw("KnobMode", "Modo perilla", ""),
-            sw("autoRefresh", "Refresco automático", ""),
-            sw("backRecording", "Grabación en segundo plano", ""),
+            slider("bitRate", tr("Bitrate del video", "Video bitrate", "Video-Bitrate"), tr("Menos = más fluido: si hay trabas o retraso, por debajo de 8 Mbps. Más = calidad más estable: por encima de 8 Mbps", "Lower = smoother: if there is stutter or lag, go below 8 Mbps. Higher = more stable quality: above 8 Mbps", "Weniger = flüssiger: bei Ruckeln oder Verzögerung unter 8 Mbps. Mehr = stabilere Qualität: über 8 Mbps"), 0, 20, 1, " Mbps", tr("automático", "automatic", "automatisch")),
+            slider("fps", tr("Cuadros por segundo", "Frames per second", "Bilder pro Sekunde"), tr("Si la pantalla se ve con mucho retraso, prueba con 20", "If the display lags a lot, try 20", "Wenn das Display stark verzögert, probiere 20"), 0, 60, 5, " fps", tr("automático", "automatic", "automatisch")),
+            slider("ScreenDPI", tr("DPI de pantalla", "Screen DPI", "Bildschirm-DPI"), "", 0, 480, 10, "", tr("predeterminado", "default", "Standard")),
+            choice("displaySize", tr("Estilo de pantalla (tamaño)", "Display style (size)", "Anzeigestil (Größe)"), "", listOf(0 to tr("Predeterminado", "Default", "Standard"), 1 to tr("Pequeño", "Small", "Klein"), 2 to tr("Mediano", "Medium", "Mittel"), 3 to tr("Grande", "Large", "Groß"))),
+            choice("autoDisplay", tr("Pantalla automática", "Automatic display", "Automatische Anzeige"), "", listOf(0 to tr("Normal", "Normal", "Normal"), 1 to tr("Automática", "Automatic", "Automatisch"))),
+            choice("transMode", "Modo de transferencia", "", listOf(0 to tr("Normal", "Normal", "Normal"), 1 to "Compatible")),
+            sw("gps", "GPS", tr("El GPS del carro se sincroniza con el celular", "The car's GPS is synchronised with the phone", "Das Auto-GPS wird mit dem Handy synchronisiert")),
+            sw("mouseMode", tr("Modo cursor", "Cursor mode", "Cursor-Modus"), tr("Muestra un cursor en carros con touchpad; tocar tres veces alterna deslizar y arrastrar", "Shows a cursor in cars with a touchpad; triple-tap toggles swipe and drag", "Zeigt einen Cursor in Autos mit Touchpad; dreifaches Tippen wechselt zwischen Wischen und Ziehen")),
+            sw("KnobMode", tr("Modo perilla", "Knob mode", "Drehregler-Modus"), ""),
+            sw("autoRefresh", tr("Refresco automático", "Automatic refresh", "Automatische Aktualisierung"), ""),
+            sw("backRecording", tr("Grabación en segundo plano", "Background recording", "Hintergrundaufnahme"), ""),
         )
         if (video.isNotEmpty()) { if (!has("resolutionWidth")) item { SectionTitle("Video") }; item { Group(video) } }
 
         // ---- Undocumented ------------------------------------------------------------------------
         val undocumented = listOfNotNull(
-            sw("mediaSound", "Sonido multimedia", "El firmware lo reporta, pero la interfaz oficial del dongle no lo describe"),
-            sw("squareCorner", "Esquinas cuadradas", "Apareció con el firmware 2025.12; sin descripción oficial ni efecto visible en Android Auto"),
+            sw("mediaSound", tr("Sonido multimedia", "Media sound", "Mediensound"), tr("El firmware lo reporta, pero la interfaz oficial del dongle no lo describe", "The firmware reports it, but the dongle's official interface does not describe it", "Die Firmware meldet es, die offizielle Dongle-Oberfläche beschreibt es aber nicht")),
+            sw("squareCorner", tr("Esquinas cuadradas", "Square corners", "Eckige Ecken"), tr("Apareció con el firmware 2025.12; sin descripción oficial ni efecto visible en Android Auto", "Appeared with firmware 2025.12; no official description and no visible effect in Android Auto", "Neu mit Firmware 2025.12; keine offizielle Beschreibung und kein sichtbarer Effekt in Android Auto")),
         )
         if (undocumented.isNotEmpty()) {
-            item { SectionTitle("Sin documentar") }
+            item { SectionTitle(tr("Sin documentar", "Undocumented", "Nicht dokumentiert")) }
             item {
-                Text("El dongle los expone pero no los describe. Si no notas efecto, déjalos como estaban.",
+                Text(tr("El dongle los expone pero no los describe. Si no notas efecto, déjalos como estaban.", "The dongle exposes them but doesn't describe them. If you notice no effect, leave them as they were.", "Der Dongle zeigt sie an, beschreibt sie aber nicht. Wenn du keinen Effekt bemerkst, lass sie unverändert."),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(horizontal = 4.dp))
             }
             item { Group(undocumented) }
@@ -172,19 +172,19 @@ fun SettingsTab(c: Ctl, aggressive: Boolean, onAggressive: (Boolean) -> Unit) {
 
         // ---- WiFi --------------------------------------------------------------------------------
         if (has("wifiChannel")) {
-            item { SectionTitle("WiFi del dongle") }
+            item { SectionTitle(tr("WiFi del dongle", "Dongle WiFi", "Dongle-WLAN")) }
             item {
                 SoftCard {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("Canal", fontWeight = FontWeight.SemiBold)
-                        Text("Reinicia el dongle para aplicarlo. 5 GHz da más velocidad; 2.4 GHz más alcance.",
+                        Text(tr("Canal", "Channel", "Kanal"), fontWeight = FontWeight.SemiBold)
+                        Text(tr("Reinicia el dongle para aplicarlo. 5 GHz da más velocidad; 2.4 GHz más alcance.", "Restart the dongle to apply. 5 GHz gives more speed; 2.4 GHz more range.", "Dongle neu starten zum Übernehmen. 5 GHz ist schneller; 2,4 GHz hat mehr Reichweite."),
                             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         val cur = set["wifiChannel"]
                         val all = (s.channels.ifEmpty { CH_5G }).sorted()
                         Text("5 GHz", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             all.filter { it >= 36 }.forEach { ch ->
-                                FilterChip(selected = cur == ch, onClick = { c.act("Canal $ch · reinicia el dongle") { c.client.set("wifiChannel", ch) } }, label = { Text("$ch") })
+                                FilterChip(selected = cur == ch, onClick = { c.act(tr("Canal $ch · reinicia el dongle", "Channel $ch · restart the dongle", "Kanal $ch · Dongle neu starten")) { c.client.set("wifiChannel", ch) } }, label = { Text("$ch") })
                             }
                         }
                         val g24 = all.filter { it < 36 }
@@ -192,7 +192,7 @@ fun SettingsTab(c: Ctl, aggressive: Boolean, onAggressive: (Boolean) -> Unit) {
                             Text("2.4 GHz", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 g24.forEach { ch ->
-                                    FilterChip(selected = cur == ch, onClick = { c.act("Canal $ch · reinicia el dongle") { c.client.set("wifiChannel", ch) } }, label = { Text("$ch") })
+                                    FilterChip(selected = cur == ch, onClick = { c.act(tr("Canal $ch · reinicia el dongle", "Channel $ch · restart the dongle", "Kanal $ch · Dongle neu starten")) { c.client.set("wifiChannel", ch) } }, label = { Text("$ch") })
                                 }
                             }
                         }
@@ -203,13 +203,13 @@ fun SettingsTab(c: Ctl, aggressive: Boolean, onAggressive: (Boolean) -> Unit) {
 
         // ---- Language ----------------------------------------------------------------------------
         if (has("lang") && s.langs.isNotEmpty()) {
-            item { SectionTitle("Idioma del dongle") }
+            item { SectionTitle(tr("Idioma del dongle", "Dongle language", "Dongle-Sprache")) }
             item {
                 SoftCard {
                     Column(Modifier.padding(16.dp)) {
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             s.langs.forEach { l ->
-                                FilterChip(selected = set["lang"] == l.id, onClick = { c.act("Idioma: ${l.name}") { c.client.set("lang", l.id) } }, label = { Text(l.name) })
+                                FilterChip(selected = set["lang"] == l.id, onClick = { c.act(tr("Idioma: ${l.name}", "Language: ${l.name}", "Sprache: ${l.name}")) { c.client.set("lang", l.id) } }, label = { Text(l.name) })
                             }
                         }
                     }
@@ -218,20 +218,20 @@ fun SettingsTab(c: Ctl, aggressive: Boolean, onAggressive: (Boolean) -> Unit) {
         }
 
         // ---- This app ----------------------------------------------------------------------------
-        item { SectionTitle("Esta app") }
+        item { SectionTitle(tr("Esta app", "This app", "Diese App")) }
         item {
             SoftCard {
                 var auto by remember { mutableStateOf(Prefs.autoAccept(c.ctx)) }
-                SettingRow("Aceptar solicitudes automáticamente", "Cede el carro sin preguntar cuando otro celular lo pide", auto) { auto = it; Prefs.setAutoAccept(c.ctx, it) }
+                SettingRow(tr("Aceptar solicitudes automáticamente", "Accept requests automatically", "Anfragen automatisch annehmen"), tr("Cede el carro sin preguntar cuando otro celular lo pide", "Hands over the car without asking when another phone requests it", "Gibt das Auto ohne Rückfrage ab, wenn ein anderes Handy es anfordert"), auto) { auto = it; Prefs.setAutoAccept(c.ctx, it) }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = .4f))
-                SettingRow("Cambio agresivo", "Al cambiar, olvida el celular actual (hay que re-emparejarlo)", aggressive) { onAggressive(it) }
+                SettingRow(tr("Cambio agresivo", "Aggressive switch", "Aggressiver Wechsel"), tr("Al cambiar, olvida el celular actual (hay que re-emparejarlo)", "When switching, forgets the current phone (it has to be paired again)", "Beim Wechsel wird das aktuelle Handy vergessen (muss neu gekoppelt werden)"), aggressive) { onAggressive(it) }
             }
         }
 
         // ---- Anything else the firmware reports --------------------------------------------------
         val other = set.filterKeys { it !in KNOWN }
         if (other.isNotEmpty()) {
-            item { SectionTitle("Otros valores del firmware (solo lectura)") }
+            item { SectionTitle(tr("Otros valores del firmware (solo lectura)", "Other firmware values (read-only)", "Weitere Firmware-Werte (nur lesen)")) }
             item {
                 SoftCard {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -301,8 +301,8 @@ private fun ThisPhoneCard(c: Ctl) {
     SoftCard {
         Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text("En el carro", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text(if (active) "Este celular está activo" else "Este celular no está conectado al carro",
+                Text(tr("En el carro", "In the car", "Im Auto"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(if (active) tr("Este celular está activo", "This phone is active", "Dieses Handy ist aktiv") else tr("Este celular no está conectado al carro", "This phone is not connected to the car", "Dieses Handy ist nicht mit dem Auto verbunden"),
                     fontWeight = FontWeight.Bold, color = if (active) Active else MaterialTheme.colorScheme.onSurface)
             }
         }
@@ -310,8 +310,8 @@ private fun ThisPhoneCard(c: Ctl) {
             HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = .4f))
             val added = Prefs.tileAdded(ctx)
             Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text("Botón del panel rápido", fontWeight = FontWeight.SemiBold)
-                Text("Un toque desde el panel de Android para pedir el carro (o ver que ya lo tienes).",
+                Text(tr("Botón del panel rápido", "Quick settings button", "Schnelleinstellungs-Button"), fontWeight = FontWeight.SemiBold)
+                Text(tr("Un toque desde el panel de Android para pedir el carro (o ver que ya lo tienes).", "One tap from Android's quick settings to request the car (or see that you already have it).", "Ein Tipp in den Android-Schnelleinstellungen, um das Auto anzufordern (oder zu sehen, dass du es schon hast)."),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 OutlinedButton(enabled = !added, onClick = {
                     val sb = ctx.getSystemService(android.app.StatusBarManager::class.java)
@@ -323,7 +323,7 @@ private fun ThisPhoneCard(c: Ctl) {
                 }, modifier = Modifier.fillMaxWidth()) {
                     androidx.compose.material3.Icon(if (added) androidx.compose.material.icons.Icons.Filled.Check else androidx.compose.material.icons.Icons.Filled.Add, null)
                     androidx.compose.foundation.layout.Spacer(Modifier.size(8.dp))
-                    Text(if (added) "Botón ya añadido al panel rápido" else "Añadir botón al panel rápido")
+                    Text(if (added) tr("Botón ya añadido al panel rápido", "Button already added to quick settings", "Button bereits in den Schnelleinstellungen") else tr("Añadir botón al panel rápido", "Add button to quick settings", "Button zu den Schnelleinstellungen hinzufügen"))
                 }
             }
         }

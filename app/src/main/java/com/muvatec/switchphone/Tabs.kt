@@ -25,10 +25,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 enum class Tab(val label: String, val icon: ImageVector) {
-    HOME("Celulares", Icons.Filled.Smartphone),
-    SETTINGS("Ajustes", Icons.Filled.Tune),
+    HOME(tr("Celulares", "Phones", "Handys"), Icons.Filled.Smartphone),
+    SETTINGS(tr("Ajustes", "Settings", "Einstellungen"), Icons.Filled.Tune),
     MONITOR("Monitor", Icons.Filled.Speed),
-    TOOLS("Herramientas", Icons.Filled.Build),
+    TOOLS(tr("Herramientas", "Tools", "Werkzeuge"), Icons.Filled.Build),
 }
 
 data class NameField(val item: String, val title: String, val current: String)
@@ -52,6 +52,6 @@ fun ScreenTitle(title: String, subtitle: String, onRefresh: (() -> Unit)?) {
             Text(title, fontSize = 30.sp, fontWeight = FontWeight.ExtraBold, color = MaterialTheme.colorScheme.onBackground)
             Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        if (onRefresh != null) IconButton(onClick = onRefresh) { Icon(Icons.Filled.Refresh, "Actualizar", tint = MaterialTheme.colorScheme.onSurfaceVariant) }
+        if (onRefresh != null) IconButton(onClick = onRefresh) { Icon(Icons.Filled.Refresh, tr("Actualizar", "Refresh", "Aktualisieren"), tint = MaterialTheme.colorScheme.onSurfaceVariant) }
     }
 }

@@ -14,7 +14,7 @@ import java.security.MessageDigest
 data class Device(val id: String, val type: String, val name: String, val index: String) {
     /** Display name; the dongle can return a blank name for some entries. */
     var alias: String = ""
-    val label: String get() = name.ifBlank { alias.ifBlank { "Celular guardado" } }
+    val label: String get() = name.ifBlank { alias.ifBlank { tr("Celular guardado", "Saved phone", "Gespeichertes Handy") } }
     val nameKnown: Boolean get() = name.isNotBlank() || alias.isNotBlank()
 }
 
@@ -65,7 +65,7 @@ class DongleClient(context: Context) {
             val lp = cm.getLinkProperties(n) ?: continue
             if (lp.linkAddresses.any { it.address.hostAddress?.startsWith("192.168.50.") == true }) return n
         }
-        throw DongleException("No estoy en el WiFi del dongle (AutoKit_xx)")
+        throw DongleException(tr("No estoy en el WiFi del dongle (AutoKit_xx)", "Not on the dongle's WiFi (AutoKit_xx)", "Nicht im WLAN des Dongles (AutoKit_xx)"))
     }
 
     private fun md5(s: String) =

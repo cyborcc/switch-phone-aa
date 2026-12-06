@@ -125,49 +125,49 @@ class DevicesScreen(ctx: CarContext) : Screen(ctx) {
 
     override fun onGetTemplate(): Template {
         val strip = ActionStrip.Builder()
-            .addAction(Action.Builder().setTitle("Actualizar").setOnClickListener { refresh() }.build())
+            .addAction(Action.Builder().setTitle(tr("Actualizar", "Refresh", "Aktualisieren")).setOnClickListener { refresh() }.build())
             .build()
         val b = GridTemplate.Builder().setTitle("Switch Phone").setHeaderAction(Action.APP_ICON).setActionStrip(strip)
         val s = state
         if (loading && s == null) return b.setLoading(true).build()
         if (s == null) {
-            return MessageTemplate.Builder(error ?: "Sin conexión con el dongle")
+            return MessageTemplate.Builder(error ?: tr("Sin conexión con el dongle", "No connection to the dongle", "Keine Verbindung zum Dongle"))
                 .setTitle("Switch Phone").setHeaderAction(Action.APP_ICON)
-                .addAction(Action.Builder().setTitle("Reintentar").setOnClickListener { refresh() }.build())
+                .addAction(Action.Builder().setTitle(tr("Reintentar", "Retry", "Erneut versuchen")).setOnClickListener { refresh() }.build())
                 .build()
         }
         val limit = carContext.getCarService(ConstraintManager::class.java)
             .getContentLimit(ConstraintManager.CONTENT_LIMIT_TYPE_GRID)
         val current = s.devices.firstOrNull { s.isConnected(it) }
         val order = mapOf(PhoneStatus.CONNECTED to 0, PhoneStatus.NEARBY to 1, PhoneStatus.SAVED to 2)
-        val list = ItemList.Builder().setNoItemsMessage("El dongle no tiene celulares guardados")
+        val list = ItemList.Builder().setNoItemsMessage(tr("El dongle no tiene celulares guardados", "The dongle has no saved phones", "Der Dongle hat keine gespeicherten Handys"))
         s.devices.sortedBy { order[s.statusOf(it)] }.take(limit).forEach { d ->
             val st = s.statusOf(d)
             val item = GridItem.Builder().setTitle(d.label)
             when (st) {
                 PhoneStatus.CONNECTED -> item
                     .setImage(carContext.icon(R.drawable.ic_phone, CarColor.GREEN), GridItem.IMAGE_TYPE_LARGE)
-                    .setText(colored("● Activo", CarColor.GREEN))
+                    .setText(colored(tr("● Activo", "● Active", "● Aktiv"), CarColor.GREEN))
                 PhoneStatus.NEARBY -> item
                     .setImage(carContext.icon(R.drawable.ic_swap, CarColor.BLUE), GridItem.IMAGE_TYPE_LARGE)
-                    .setText(colored("◉ Cerca", CarColor.BLUE))
+                    .setText(colored(tr("◉ Cerca", "◉ Nearby", "◉ In der Nähe"), CarColor.BLUE))
                 PhoneStatus.SAVED -> item
                     .setImage(carContext.icon(R.drawable.ic_phone, CarColor.createCustom(0xFF8A8A8A.toInt(), 0xFF8A8A8A.toInt())), GridItem.IMAGE_TYPE_LARGE)
-                    .setText("Guardado")
+                    .setText(tr("Guardado", "Saved", "Gespeichert"))
             }
             if (st != PhoneStatus.CONNECTED) {
                 item.setOnClickListener {
-                    val warn = if (st == PhoneStatus.SAVED) "\nNo se detecta cerca: puede no conectar." else ""
+                    val warn = if (st == PhoneStatus.SAVED) tr("\nNo se detecta cerca: puede no conectar.", "\nNot detected nearby: it may not connect.", "\nNicht in der Nähe erkannt: Verbindung kann scheitern.") else ""
                     screenManager.push(
                         ConfirmScreen(
                             carContext,
-                            "¿Cambiar a ${d.label}?",
-                            (if (current != null) "Android Auto pasará a ${d.label}.\nSe desconectará ${current.label}." else "Android Auto pasará a ${d.label}.") + warn,
-                            "Cambiar",
-                            busyText = "Cambiando a ${d.label}…",
+                            tr("¿Cambiar a ${d.label}?", "Switch to ${d.label}?", "Zu ${d.label} wechseln?"),
+                            (if (current != null) tr("Android Auto pasará a ${d.label}.\nSe desconectará ${current.label}.", "Android Auto will switch to ${d.label}.\n${current.label} will be disconnected.", "Android Auto wechselt zu ${d.label}.\n${current.label} wird getrennt.") else tr("Android Auto pasará a ${d.label}.", "Android Auto will switch to ${d.label}.", "Android Auto wechselt zu ${d.label}.")) + warn,
+                            tr("Cambiar", "Switch", "Wechseln"),
+                            busyText = tr("Cambiando a ${d.label}…", "Switching to ${d.label}…", "Wechsle zu ${d.label}…"),
                         ) {
                             client.switchTo(d, current, Prefs.aggressive(carContext))
-                            "Listo: conectando ${d.label}"
+                            tr("Listo: conectando ${d.label}", "Done: connecting ${d.label}", "Fertig: ${d.label} verbindet sich")
                         }
                     )
                 }
@@ -183,7 +183,7 @@ class ConfirmScreen(
     private val title: String,
     private val message: String,
     private val yes: String,
-    private val busyText: String = "Un momento…",
+    private val busyText: String = tr("Un momento…", "One moment…", "Einen Moment…"),
     private val action: () -> String,
 ) : Screen(ctx) {
     private var busy = false
@@ -201,13 +201,13 @@ class ConfirmScreen(
                     Thread {
                         val res = runCatching { action() }
                         main.post {
-                            carContext.toast(res.getOrElse { "Error: ${it.message}" })
+                            carContext.toast(res.getOrElse { tr("Error: ${it.message}", "Error: ${it.message}", "Fehler: ${it.message}") })
                             screenManager.popToRoot()
                         }
                     }.start()
                 }.build()
             )
-            .addAction(Action.Builder().setTitle("Cancelar").setOnClickListener { screenManager.pop() }.build())
+            .addAction(Action.Builder().setTitle(tr("Cancelar", "Cancel", "Abbrechen")).setOnClickListener { screenManager.pop() }.build())
             .build()
     }
 }

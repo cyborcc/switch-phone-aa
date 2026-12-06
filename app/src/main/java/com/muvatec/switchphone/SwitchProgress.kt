@@ -29,9 +29,9 @@ object SwitchProgress {
     fun remainingSec(): Int = ((TOTAL_MS - elapsedMs()) / 1000).toInt().coerceAtLeast(0)
 
     fun phase(): String = when {
-        late() -> "Tarda más de lo normal…"
-        elapsedMs() < 6_000 -> "Soltando el carro…"
-        elapsedMs() < 27_000 -> "Reiniciando el dongle…"
-        else -> "Conectando…"
+        late() -> tr("Tarda más de lo normal…", "Taking longer than usual…", "Dauert länger als üblich…")
+        elapsedMs() < 6_000 -> tr("Soltando el carro…", "Releasing the car…", "Auto wird freigegeben…")
+        elapsedMs() < 27_000 -> tr("Reiniciando el dongle…", "Restarting the dongle…", "Dongle startet neu…")
+        else -> tr("Conectando…", "Connecting…", "Verbinde…")
     }
 }
