@@ -224,6 +224,22 @@ fun SettingsTab(c: Ctl, aggressive: Boolean, onAggressive: (Boolean) -> Unit) {
                 var auto by remember { mutableStateOf(Prefs.autoAccept(c.ctx)) }
                 SettingRow(tr("Aceptar solicitudes automáticamente", "Accept requests automatically", "Anfragen automatisch annehmen"), tr("Cede el carro sin preguntar cuando otro celular lo pide", "Hands over the car without asking when another phone requests it", "Gibt das Auto ohne Rückfrage ab, wenn ein anderes Handy es anfordert"), auto) { auto = it; Prefs.setAutoAccept(c.ctx, it) }
                 HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = .4f))
+                var preferred by remember { mutableStateOf(Prefs.preferredName(c.ctx)) }
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(tr("Celular con prioridad", "Priority phone", "Vorrang-Handy"), fontWeight = FontWeight.SemiBold)
+                    Text(
+                        tr("Si dos celulares están en el carro, este se queda con Android Auto: pide el carro solo y acepta a los demás sin preguntar. Elige el mismo celular en todos los teléfonos.",
+                            "If two phones are in the car, this one gets Android Auto: it requests the car by itself and the others hand it over without asking. Choose the same phone on every phone.",
+                            "Sind zwei Handys im Auto, bekommt dieses Android Auto: Es fordert das Auto selbstständig an, die anderen geben es ohne Rückfrage ab. Wähle auf allen Handys dasselbe Handy."),
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FilterChip(selected = preferred.isBlank(), onClick = { preferred = ""; Prefs.setPreferredName(c.ctx, "") }, label = { Text(tr("Ninguno", "None", "Keines")) })
+                        (Prefs.knownNames(c.ctx) + preferred).filter { it.isNotBlank() }.toSortedSet().forEach { n ->
+                            FilterChip(selected = preferred == n, onClick = { preferred = n; Prefs.setPreferredName(c.ctx, n) }, label = { Text(n) })
+                        }
+                    }
+                }
+                HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = .4f))
                 SettingRow(tr("Cambio agresivo", "Aggressive switch", "Aggressiver Wechsel"), tr("Al cambiar, olvida el celular actual (hay que re-emparejarlo)", "When switching, forgets the current phone (it has to be paired again)", "Beim Wechsel wird das aktuelle Handy vergessen (muss neu gekoppelt werden)"), aggressive) { onAggressive(it) }
             }
         }

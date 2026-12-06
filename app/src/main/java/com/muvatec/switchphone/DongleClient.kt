@@ -247,6 +247,10 @@ object Prefs {
         sp(c).getStringSet("known_names", emptySet())?.firstOrNull { Presence.hash(it) == h }
     fun autoAccept(c: Context) = sp(c).getBoolean("auto_accept", false)
     fun setAutoAccept(c: Context, v: Boolean) = sp(c).edit().putBoolean("auto_accept", v).apply()
+    /** Name (Bluetooth name as saved on the dongle) of the phone that wins when two phones are in the car; "" = none. */
+    fun preferredName(c: Context): String = sp(c).getString("preferred_name", "") ?: ""
+    fun setPreferredName(c: Context, v: String) = sp(c).edit().putString("preferred_name", v).apply()
+    fun isPreferredHash(c: Context, hash: String): Boolean = preferredName(c).let { it.isNotBlank() && Presence.hash(it) == hash }
     fun cacheBtName(c: Context, v: String) { if (v.isNotBlank()) sp(c).edit().putString("bt_name", v).apply() }
     fun lastBtName(c: Context) = sp(c).getString("bt_name", "") ?: ""
     fun tileAdded(c: Context) = sp(c).getBoolean("tile_added", false)

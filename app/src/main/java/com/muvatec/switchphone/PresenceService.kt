@@ -21,8 +21,8 @@ import androidx.core.app.NotificationCompat
 
 /**
  * Foreground service that keeps the BLE beacon alive and owns the notifications:
- *  - this phone is projecting  -> permanent notification with tr("Desconectar", "Disconnect", "Trennen") / tr("Abrir app", "Open app", "App öffnen")
- *  - another phone projecting  -> heads-up offer tr("Cambiar a este celular", "Switch to this phone", "Zu diesem Handy wechseln")
+ *  - this phone is projecting  -> permanent notification with "Desconectar" / "Abrir app"
+ *  - another phone projecting  -> heads-up offer "Cambiar a este celular"
  *  - another phone asks for the dongle -> this (active) phone performs the switch
  */
 class PresenceService : Service() {
@@ -121,6 +121,12 @@ class PresenceService : Service() {
                 offeredFor = null; dismissedFor = null
             } else if (offeredFor != other && dismissedFor != other) {
                 offeredFor = other
+                if (Prefs.isPreferredHash(this, Presence.selfHash) && Presence.reqState.phase == Presence.ReqPhase.IDLE) {
+                    // This phone is the preferred one and another phone holds the car: ask for it without waiting for a tap.
+                    Presence.requestSwitch(this)
+                    notifyOffer(tr("Pidiendo el control…", "Requesting control…", "Fordere Steuerung an…"), tr("Este celular tiene prioridad: esperando que el otro lo ceda (unos 30 s).", "This phone has priority: waiting for the other phone to hand it over (about 30 s).", "Dieses Handy hat Vorrang: Warte, bis das andere Handy abgibt (etwa 30 s)."), withActions = false)
+                    return
+                }
                 val name = Prefs.nameForHash(this, other) ?: tr("Otro celular", "Another phone", "Anderes Handy")
                 notifyOffer(tr("$name está usando el carro", "$name is using the car", "$name nutzt das Auto"), tr("¿Quieres que Android Auto pase a este celular?", "Do you want Android Auto to switch to this phone?", "Soll Android Auto zu diesem Handy wechseln?"), withActions = true)
             }
@@ -245,7 +251,7 @@ class PresenceService : Service() {
 
     // ---- actions ----------------------------------------------------------------------------
 
-    /** tr("Desconectar", "Disconnect", "Trennen"): reboots the dongle so it lets go of this phone (it may reconnect by itself). */
+    /** "Desconectar": reboots the dongle so it lets go of this phone (it may reconnect by itself). */
     private fun disconnectNow() {
         Thread {
             val res = runCatching { DongleClient(this).restart() }
@@ -257,7 +263,7 @@ class PresenceService : Service() {
     private fun handleRequest(hash: String) {
         val name = Prefs.nameForHash(this, hash) ?: tr("Otro celular", "Another phone", "Anderes Handy")
         RequestInbox.post(RequestInbox.Req(hash, name))
-        if (Prefs.autoAccept(this)) { acceptRequest(); return }
+        if (Prefs.autoAccept(this) || Prefs.isPreferredHash(this, hash)) { acceptRequest(); return }
         main.post {
             val title = tr("$name quiere conectarse al carro", "$name wants to connect to the car", "$name möchte sich mit dem Auto verbinden")
             val text = tr("Si aceptas, Android Auto pasa a ese celular.", "If you accept, Android Auto switches to that phone.", "Wenn du annimmst, wechselt Android Auto zu diesem Handy.")

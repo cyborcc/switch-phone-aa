@@ -4,7 +4,7 @@ import android.app.Activity
 import android.os.Bundle
 import android.widget.Toast
 
-/** Icon shortcut (tr("Usar este celular", "Use this phone", "Dieses Handy verwenden")): no UI, just asks the active phone to hand the dongle over. */
+/** Icon shortcut ("Usar este celular"): no UI, just asks the active phone to hand the dongle over. */
 class SwitchHereActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
