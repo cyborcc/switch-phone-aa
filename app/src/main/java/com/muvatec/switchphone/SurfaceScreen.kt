@@ -144,7 +144,7 @@ class SurfaceScreen(ctx: CarContext) : Screen(ctx), SurfaceCallback {
 
         // Header
         val titleP = paint(th.text, 26 * d, bold = true)
-        c.drawText("Carlinkit Switch", left, area.top + pad + 26 * d, titleP)
+        c.drawText("AA Switcher", left, area.top + pad + 26 * d, titleP)
         val subP = paint(th.sub, 14 * d)
         val st = state
         val subtitle = when {

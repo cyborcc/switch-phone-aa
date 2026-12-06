@@ -210,7 +210,7 @@ fun DongleApp() {
                         contentPadding = androidx.compose.foundation.layout.PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-            item { ScreenTitle("Carlinkit Switch", tr("Elige qué celular usa Android Auto", "Choose which phone uses Android Auto", "Wähle, welches Handy Android Auto nutzt")) { refresh() } }
+            item { ScreenTitle("AA Switcher", tr("Elige qué celular usa Android Auto", "Choose which phone uses Android Auto", "Wähle, welches Handy Android Auto nutzt")) { refresh() } }
 
                 @Suppress("UNUSED_EXPRESSION") tick
                 if (SwitchProgress.active()) item { SwitchProgressCard() }
@@ -235,7 +235,7 @@ fun DongleApp() {
                                     }, modifier = Modifier.fillMaxWidth()) { Text(tr("Activar Bluetooth", "Turn on Bluetooth", "Bluetooth einschalten")) }
                                 } else if (other == null && Presence.reqState.phase == Presence.ReqPhase.IDLE) {
                                     Text(
-                                        if (Presence.heardCount() == 0) tr("Buscando por Bluetooth… no veo ningún otro celular con Carlinkit Switch. Si el carro está encendido, ábrela también en el otro celular.", "Searching via Bluetooth… I don't see any other phone with Carlinkit Switch. If the car is on, open the app on the other phone too.", "Suche per Bluetooth… ich sehe kein anderes Handy mit Carlinkit Switch. Wenn das Auto an ist, öffne die App auch auf dem anderen Handy.")
+                                        if (Presence.heardCount() == 0) tr("Buscando por Bluetooth… no veo ningún otro celular con AA Switcher. Si el carro está encendido, ábrela también en el otro celular.", "Searching via Bluetooth… I don't see any other phone with AA Switcher. If the car is on, open the app on the other phone too.", "Suche per Bluetooth… ich sehe kein anderes Handy mit AA Switcher. Wenn das Auto an ist, öffne die App auch auf dem anderen Handy.")
                                         else tr("Hay ${Presence.heardCount()} celular(es) cerca, pero ninguno está usando el carro ahora.", "${Presence.heardCount()} phone(s) nearby, but none is using the car right now.", "${Presence.heardCount()} Handy(s) in der Nähe, aber keines nutzt gerade das Auto."),
                                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
@@ -337,7 +337,7 @@ fun DongleApp() {
                         Text(tr("El dongle solo conecta a un celular a la vez, así que primero hay que dejarlo libre.", "The dongle connects to only one phone at a time, so it has to be freed first.", "Der Dongle verbindet sich nur mit einem Handy gleichzeitig, deshalb muss er zuerst freigegeben werden."))
                         Text(tr("1. En el celular que ya está conectado, pulsa «Liberar dongle».", "1. On the phone that is already connected, tap “Release dongle”.", "1. Tippe auf dem bereits verbundenen Handy auf „Dongle freigeben“."), style = MaterialTheme.typography.bodyMedium)
                         OutlinedButton(onClick = { act(tr("Dongle liberado · reiniciando", "Dongle released · restarting", "Dongle freigegeben · startet neu")) { client.restart() } }, Modifier.fillMaxWidth()) { Text(tr("Liberar dongle (reinicia)", "Release dongle (restarts)", "Dongle freigeben (Neustart)")) }
-                        Text(tr("2. En el celular nuevo: instala Carlinkit Switch y empareja el Bluetooth con \"$btName\".", "2. On the new phone: install Carlinkit Switch and pair Bluetooth with \"$btName\".", "2. Auf dem neuen Handy: Carlinkit Switch installieren und Bluetooth mit \"$btName\" koppeln."), style = MaterialTheme.typography.bodyMedium)
+                        Text(tr("2. En el celular nuevo: instala AA Switcher y empareja el Bluetooth con \"$btName\".", "2. On the new phone: install AA Switcher and pair Bluetooth with \"$btName\".", "2. Auf dem neuen Handy: AA Switcher installieren und Bluetooth mit \"$btName\" koppeln."), style = MaterialTheme.typography.bodyMedium)
                         OutlinedButton(onClick = {
                             ctx.startActivity(android.content.Intent(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
                         }, Modifier.fillMaxWidth()) { Text(tr("Abrir Bluetooth (en el celular nuevo)", "Open Bluetooth (on the new phone)", "Bluetooth öffnen (auf dem neuen Handy)")) }

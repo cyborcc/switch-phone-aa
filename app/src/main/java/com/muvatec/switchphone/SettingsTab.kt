@@ -331,7 +331,7 @@ private fun ThisPhoneCard(c: Ctl) {
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 OutlinedButton(enabled = !added, onClick = {
                     val sb = ctx.getSystemService(android.app.StatusBarManager::class.java)
-                    sb.requestAddTileService(android.content.ComponentName(ctx, SwitchTileService::class.java), "Carlinkit Switch",
+                    sb.requestAddTileService(android.content.ComponentName(ctx, SwitchTileService::class.java), "AA Switcher",
                         android.graphics.drawable.Icon.createWithResource(ctx, R.drawable.ic_swap), ctx.mainExecutor) { result ->
                         // 1 = already added, 2 = added
                         if (result == 1 || result == 2) Prefs.setTileAdded(ctx, true)

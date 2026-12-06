@@ -20,7 +20,7 @@ class SwitchTileService : TileService() {
         val t = qsTile ?: return
         val active = Presence.selfProjecting
         t.state = if (active) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
-        t.label = "Carlinkit Switch"
+        t.label = "AA Switcher"
         if (android.os.Build.VERSION.SDK_INT >= 29) t.subtitle = if (active) tr("Activo en el carro", "Active in the car", "Im Auto aktiv") else tr("Usar este celular", "Use this phone", "Dieses Handy verwenden")
         t.updateTile()
     }
