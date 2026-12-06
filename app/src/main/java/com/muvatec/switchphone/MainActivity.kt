@@ -481,14 +481,12 @@ private fun PhoneCard(d: Device, status: PhoneStatus, onSwitch: () -> Unit, onRe
             Column(Modifier.weight(1f)) {
                 Text(d.label, fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                 Spacer(Modifier.height(4.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Surface(shape = RoundedCornerShape(50), color = accent.copy(alpha = .16f)) {
-                        Text(status.title(), color = accent, fontWeight = FontWeight.Bold, fontSize = 11.sp,
-                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp))
-                    }
-                    Spacer(Modifier.size(8.dp))
-                    Text(status.detail(), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Surface(shape = RoundedCornerShape(50), color = accent.copy(alpha = .16f)) {
+                    Text(status.title(), color = accent, fontWeight = FontWeight.Bold, fontSize = 11.sp, maxLines = 1, softWrap = false,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp))
                 }
+                Spacer(Modifier.height(4.dp))
+                Text(status.detail(), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
             }
             if (status != PhoneStatus.CONNECTED) {
                 FilledTonalButton(onClick = onSwitch, contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 14.dp)) {
@@ -574,7 +572,7 @@ private fun SimplePhoneRow(name: String, status: PhoneStatus) {
                 Text(status.detail(), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Surface(shape = RoundedCornerShape(50), color = accent.copy(alpha = .16f)) {
-                Text(status.title(), color = accent, fontWeight = FontWeight.Bold, fontSize = 11.sp, modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp))
+                Text(status.title(), color = accent, fontWeight = FontWeight.Bold, fontSize = 11.sp, maxLines = 1, softWrap = false, modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp))
             }
         }
     }

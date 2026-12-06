@@ -28,6 +28,9 @@ import androidx.core.app.NotificationCompat
 class PresenceService : Service() {
     private val main = Handler(Looper.getMainLooper())
     private var lastActive: Boolean? = null
+    /** Priority only applies when the trip starts: once this phone handed the car over (manual switch), it does not take it back until the car has been quiet for a while. */
+    private var yielded = false
+    private var idleSince = 0L
     private var offeredFor: String? = null
     private var dismissedFor: String? = null
     private var lastMonitorAt = 0L
@@ -108,6 +111,7 @@ class PresenceService : Service() {
         val nm = getSystemService(NotificationManager::class.java)
         val active = Presence.selfProjecting
         if (active != lastActive) {
+            if (!active && lastActive == true) yielded = true
             lastActive = active
             nm.notify(ID_FG, foregroundNotification(active))
             if (active) { nm.cancel(ID_OFFER); offeredFor = null; if (Presence.reqState.phase != Presence.ReqPhase.IDLE) Presence.clearRequest(this) }
@@ -117,11 +121,15 @@ class PresenceService : Service() {
         if (!active) {
             val other = Presence.activeOthers().firstOrNull()
             if (other == null) {
+                if (idleSince == 0L) idleSince = System.currentTimeMillis()
+                else if (System.currentTimeMillis() - idleSince > 120_000) yielded = false
+            } else idleSince = 0L
+            if (other == null) {
                 if (offeredFor != null) nm.cancel(ID_OFFER)
                 offeredFor = null; dismissedFor = null
             } else if (offeredFor != other && dismissedFor != other) {
                 offeredFor = other
-                if (Prefs.isPreferredHash(this, Presence.selfHash) && Presence.reqState.phase == Presence.ReqPhase.IDLE) {
+                if (!yielded && Prefs.isPreferredHash(this, Presence.selfHash) && Presence.reqState.phase == Presence.ReqPhase.IDLE) {
                     // This phone is the preferred one and another phone holds the car: ask for it without waiting for a tap.
                     Presence.requestSwitch(this)
                     notifyOffer(tr("Pidiendo el control…", "Requesting control…", "Fordere Steuerung an…"), tr("Este celular tiene prioridad: esperando que el otro lo ceda (unos 30 s).", "This phone has priority: waiting for the other phone to hand it over (about 30 s).", "Dieses Handy hat Vorrang: Warte, bis das andere Handy abgibt (etwa 30 s)."), withActions = false)
@@ -298,6 +306,7 @@ class PresenceService : Service() {
 
     private fun acceptRequest() {
         val req = RequestInbox.pending ?: return
+        yielded = true
         RequestInbox.clear()
         Presence.reply(this, req.hash, true)
         getSystemService(NotificationManager::class.java).cancel(ID_REQUEST)
